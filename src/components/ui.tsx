@@ -92,7 +92,7 @@ export function IconButton({ label, variant = 'ghost', size = 'md', className, t
 
 /**
  * A chip is the one shape for every on/off or one-of-many choice: a filter, a
- * speed mark, and later a graph-editor tool or a quiz answer. `pressed`
+ * speed mark, a graph-editor tool. `pressed`
  * undefined makes it a plain action chip; true/false makes it a toggle and
  * sets aria-pressed.
  */

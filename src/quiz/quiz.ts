@@ -66,7 +66,7 @@ export interface AskedQuestion {
   readonly options: readonly string[];
   readonly correct: number;
   readonly explain: string;
-  /** The run and the frame to show; for a concept, the start of the level's default run. */
+  /** The run and the frame to show; null for a concept, whose picture would be of some other run. */
   readonly view: { readonly frames: readonly Frame[]; readonly index: number } | null;
 }
 
@@ -114,7 +114,6 @@ export function askQuestion(question: QuizQuestion, levelId: string, rng: () => 
     view = { frames, index };
   } else {
     ({ prompt, answer, wrong, explain } = question);
-    if (getAlgorithm(levelId) !== undefined) view = { frames: framesOf(levelId, {}), index: 0 };
   }
   const three = pickWrong(answer, wrong);
   if (three.length < OPTIONS_PER_QUESTION - 1) throw new Error(`${levelId}/${question.id}: only ${three.length} wrong options differ from "${answer}" and each other`);

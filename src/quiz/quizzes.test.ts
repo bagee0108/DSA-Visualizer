@@ -63,7 +63,10 @@ describe.each(QUIZ_LEVELS)('the %s quiz', (levelId) => {
 
   it('asks about a frame with something after it, in a run short enough to build at once', () => {
     asked.forEach((question) => {
-      if (question.kind === 'concept') return;
+      if (question.kind === 'concept') {
+        expect(question.view, question.id).toBeNull();
+        return;
+      }
       expect(question.view?.index, question.id).toBeLessThan((question.view?.frames.length ?? 0) - 1);
       expect(question.view?.frames.length, question.id).toBeLessThanOrEqual(LONGEST_RUN);
     });

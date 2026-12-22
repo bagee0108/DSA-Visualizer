@@ -660,7 +660,7 @@ states read the same everywhere.
 | `Button` / `ButtonLink` `primary` | the one action to take on a surface: Play, Run, Start the path | accent fill; hover lifts, press darkens; disabled goes to `raised` |
 | `Button` `secondary` | an alternative action: Defaults, Browse all | `edge` outline; hover fills `raised` |
 | `Button` `ghost` / `IconButton` | tools that should not compete: step, reset, copy link | text only; hover fills `raised` |
-| `Chip` with `pressed` | a toggle or one-of-many choice: speed marks, filters, and later editor tools and quiz answers | pressed is the accent wash, border and ink; unpressed is muted text |
+| `Chip` with `pressed` | a toggle or one-of-many choice: speed marks, filters, editor tools, Watch and Quiz | pressed is the accent wash, border and ink; unpressed is muted text |
 | `Chip` without `pressed` | a small action in a dense row: presets | hairline outline |
 | `PanelHeader` | the label row of a docked panel | lowercase label in the display face, readout on the right |
 | `Kbd` | a keyboard key | |
