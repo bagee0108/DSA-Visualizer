@@ -79,6 +79,74 @@ Against [ROADMAP.md](ROADMAP.md). Newest entry first under each heading.
 
 (One entry per item and per stop, newest first.)
 
+### 2026-12-22 brief, Part B: Java, Python and C++ in the code panel (done)
+
+On `feat/languages`, from dev `36750fe`. Nothing merged.
+
+**B1, B2** (`aee190c`). A native select in the code panel's header: JavaScript
+(default), Java, Python, C++. Native because it brings its own keyboard and
+touch behaviour. The choice is in localStorage as `treewidth.language.v1`, in
+try/catch, removed when it is JavaScript, not in the URL, and named on /about.
+Checked in Chromium at 1366 and 375 px in both themes: axe clean, no overflow,
+Tab reaches it with the usual ring, typing and arrows change it, its keys do not
+move the run. Binary search, step by step on five searches: every frame's step
+occurs in order among the lines Python and Java really executed, and C++ ran
+every mapped line as often as Java.
+
+**B3, B4.** All 33 levels with a code panel have all three languages; none was
+skipped, no generator and no JS line map changed. Written by five agents, read
+and committed by family: arrays `1832a43`, trees `3d7df00`, graphs `76a2795`, DP
+`e72a9bc`, strings and backtracking `09a14b5`. Corrected in review: Dijkstra's
+Python broke ties by node id where the animation goes by push order, and its
+Java and C++ used int where the level takes decimals.
+
+**B5** (`3361cdd`). Every step a level emits has to be on a real line with code
+in every listing; the ids have to be exactly the JS ones; JS traces are pinned
+as before. Suite: 982 tests pass.
+
+**B6. All four languages were compiled and run, none only read.** `npm run
+listings`: 33 levels x 4 languages, 0 failures, no step line that never ran.
+Java 25 (the JRE inside the VS Code Java extension, which holds a compiler),
+Python 3.14.8, g++ 16.2 (`-Wall -Wextra -Werror`, C++20), Node 24 for the
+JavaScript. Nothing was installed. Expected output comes from references that
+are not listings (Sudoku's guess counts are typed in, from its own notes).
+
+Beyond output, a throwaway check compared each level's default run with the
+lines Python executed. In 27 levels every step occurs in order. For seven of
+those (BST, heap, trie, Fenwick, segment tree, traversals, union-find) the match ran over all of the
+program's cases, because it prints between operations, so it is weaker there.
+The other six differ for reasons that hold for the JS as well: merge sort (two
+frames per write), AVL (right rotations are shown on rotateLeft's lines),
+red-black (the new node is named after the descent), quicksort, N-Queens and
+Sudoku (the last frame is on a line that began much earlier). For those, order
+rests on reading the code and on the output. Java and C++ were compared line by
+line for binary search only.
+
+In the browser: 33 levels x 3 languages, each loads and highlights a line.
+
+**B7.** First load: 675,902 to 683,325 bytes of JS (gzip 212,317 to 215,096,
++1.3%). The listings are 131,725 bytes (gzip 34,077), which would have been +16%,
+so they load on demand: one chunk per level, at most 1.8 kB gzipped, fetched
+when someone picks a language other than JavaScript.
+
+**Questions for the owner**
+
+1. *Four JS line maps are one line too low, and were before this.* Merge sort
+   from `enterMerge` on, Kadane's `testBest`, `updateBest`, `ret`, sliding
+   window's `record`, `ret`, two pointers' `notFound`: the panel highlights a
+   blank line, a brace or the next branch. The brief says JS traces must not
+   change, so they are untouched. The new languages point at the right line, so
+   switching moves the highlight. Fix the four maps and record the traces anew?
+2. *The "JavaScript" listings are TypeScript* (types on parameters). Rename the
+   option, or drop the types?
+3. *Listings that say less than their animation* (JS too): BST inserts a
+   duplicate to the right where the animation ignores it; the heap's `pop` does
+   not handle an empty heap; Tarjan never declares `component`; the trie walks
+   children in insertion order where the animation goes alphabetically; A*
+   compares exactly where the generator allows 1e-9.
+4. *Knapsack says "Nothing fits"* when items fit but are all worth 0. A generator
+   text, so not changed here.
+
 ### 2026-12-22 brief, A4 to A7, and the end of Part A (done)
 
 - **A4, README.** Four real screenshots in `docs/screenshots/`, taken from the
