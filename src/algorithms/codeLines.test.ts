@@ -73,7 +73,8 @@ describe('code lines', () => {
       expect(changed).toEqual([]);
     });
 
-    it.runIf(LISTED_LEVELS.includes(algorithm.meta.id))(`${algorithm.meta.id}: every step a frame or call names is on a real line of every other language's listing`, async () => {
+    it(`${algorithm.meta.id}: every step a frame or call names is on a real line of every other language's listing`, async () => {
+      expect(LISTED_LEVELS).toContain(algorithm.meta.id);
       const listings = await loadListings(algorithm.meta.id);
       const { emitted } = summary(algorithm);
       expect(emitted.size).toBeGreaterThan(0);
