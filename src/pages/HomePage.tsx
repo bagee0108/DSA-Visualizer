@@ -3,15 +3,18 @@
  * element; everything around it stays quiet.
  */
 
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
+import { ClearProgress } from '../components/ClearProgress';
 import { HeroStage } from '../components/HeroStage';
+import { ProgressStars } from '../components/level';
 import { Marquee } from '../components/Marquee';
 import { Route } from '../components/Route';
 import { SiteFooter } from '../components/SiteFooter';
 import { ButtonLink } from '../components/ui';
 import { firstOpenLevel, isOpen, LEVELS } from '../core/levels';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { MAX_STARS, starsFor, useProgress } from '../progress/progress';
 
 function Hero(): ReactNode {
   const start = firstOpenLevel();
@@ -51,6 +54,7 @@ function anySoon(): boolean {
 
 function Legend(): ReactNode {
   const node = 'inline-block h-3 w-3 rounded-full border-2';
+  const started = Object.keys(useProgress()).length > 0;
   return (
     <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-micro text-fg-mute" aria-label="Legend">
       <li className="flex items-center gap-1.5">
@@ -67,7 +71,36 @@ function Legend(): ReactNode {
           soon
         </li>
       )}
+      {started && (
+        <li className="flex items-center gap-1.5">
+          <span aria-hidden="true" className="inline-flex">
+            <ProgressStars right={4} />
+          </span>
+          your best quiz: 3, 4 or 5 right
+        </li>
+      )}
     </ul>
+  );
+}
+
+/** Under the path, once a quiz was finished: how far, and the way to start over. */
+function PathProgress(): ReactNode {
+  const progress = useProgress();
+  const results = Object.values(progress);
+  const [shown, setShown] = useState(results.length > 0);
+  // Stays after clearing, so the page can say that it is done.
+  if (results.length > 0 && !shown) setShown(true);
+  if (!shown) return null;
+  const stars = results.reduce((sum, right) => sum + starsFor(right), 0);
+  return (
+    <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4 text-meta text-fg-dim">
+      {results.length > 0 && (
+        <span className="tabular-nums">
+          {stars} of {LEVELS.length * MAX_STARS} stars
+        </span>
+      )}
+      <ClearProgress />
+    </div>
   );
 }
 
@@ -92,6 +125,7 @@ export function HomePage(): ReactNode {
           <Legend />
         </div>
         <Route />
+        <PathProgress />
       </section>
       <SiteFooter />
     </div>

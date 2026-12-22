@@ -27,7 +27,8 @@ import {
 import { isOpen, LANE_IDS, LEVELS, TIER_LABEL, type Level } from '../core/levels';
 import { usePrefersReducedMotion } from '../hooks/useMotion';
 import { Link } from '../router/router';
-import { TierGlyph } from './level';
+import { useProgress } from '../progress/progress';
+import { ProgressStars, starsText, TierGlyph } from './level';
 import { FOCUS_RING } from './ui';
 
 /**
@@ -114,9 +115,9 @@ function routePath(geometry: Geometry, end: number): string {
 }
 
 /** Starts with the visible text ("01 Binary search"), so a spoken command finds it (WCAG 2.5.3). */
-function stopLabel(level: Level, open: boolean): string {
+function stopLabel(level: Level, open: boolean, best?: number): string {
   const visible = `${String(level.number).padStart(2, '0')} ${level.name}`;
-  return `${visible}: level ${level.number}, ${level.lane}, ${TIER_LABEL[level.tier]}${open ? '' : ', coming soon'}`;
+  return `${visible}: level ${level.number}, ${level.lane}, ${TIER_LABEL[level.tier]}${open ? '' : ', coming soon'}${best === undefined ? '' : `, ${starsText(best)}`}`;
 }
 
 const NODE = 'relative z-10 h-[18px] w-[18px] shrink-0 rounded-full border-2';
@@ -126,7 +127,7 @@ function SoonNode(): ReactNode {
   return <span className={`${NODE} border-dashed border-edge bg-ground`} />;
 }
 
-function StopBody({ level, open }: { level: Level; open: boolean }): ReactNode {
+function StopBody({ level, open, best }: { level: Level; open: boolean; best: number | undefined }): ReactNode {
   return (
     <>
       <span className="font-mono text-micro tabular-nums text-fg-mute">{String(level.number).padStart(2, '0')}</span>
@@ -145,6 +146,7 @@ function StopBody({ level, open }: { level: Level; open: boolean }): ReactNode {
           <span className="rounded-xs border border-line px-1 font-mono">soon</span>
         )}
       </span>
+      {best !== undefined && <ProgressStars right={best} />}
     </>
   );
 }
@@ -192,6 +194,7 @@ function revealStyle(reveal: Reveal, animation: string): CSSProperties {
 }
 
 function WindingRoute({ width }: { width: number }): ReactNode {
+  const progress = useProgress();
   const box = useRef<HTMLDivElement | null>(null);
   const reveal = useReveal(box);
   const geometry = useMemo(() => layout(width), [width]);
@@ -256,7 +259,7 @@ function WindingRoute({ width }: { width: number }): ReactNode {
         {geometry.stops.map((stop) => {
           const open = isOpen(stop.level);
           const fraction = litLength === 0 ? 0 : Math.min(1, stop.along / litLength);
-          const body = <StopBody level={stop.level} open={open} />;
+          const body = <StopBody level={stop.level} open={open} best={progress[stop.level.id]} />;
           const place: CSSProperties = { left: stop.x, top: stop.y - 9, width: stop.width };
           return (
             <li key={stop.level.id} className="absolute -translate-x-1/2" style={place}>
@@ -264,7 +267,7 @@ function WindingRoute({ width }: { width: number }): ReactNode {
                 <Link
                   to={`/visualize/${stop.level.id}`}
                   className={`group grid justify-items-center gap-1 rounded-sm pb-1 text-center ${FOCUS_RING}`}
-                  aria-label={stopLabel(stop.level, true)}
+                  aria-label={stopLabel(stop.level, true, progress[stop.level.id])}
                 >
                   <LitNode level={stop.level} delay={fraction} reveal={reveal} />
                   <span className="grid justify-items-center gap-1 rounded-xs px-1 transition-colors group-hover:bg-raised" aria-hidden="true">
@@ -305,6 +308,7 @@ function LitNode({ level, delay, reveal }: { level: Level; delay: number; reveal
 
 /** The same route, straightened into one column for narrow screens. */
 function ListRoute(): ReactNode {
+  const progress = useProgress();
   return (
     <ol>
       {LEVELS.map((level, index) => {
@@ -318,7 +322,7 @@ function ListRoute(): ReactNode {
                 {level.lane}
               </p>
             )}
-            <ListStop level={level} open={open} last={index === LEVELS.length - 1} />
+            <ListStop level={level} open={open} best={progress[level.id]} last={index === LEVELS.length - 1} />
           </li>
         );
       })}
@@ -326,7 +330,7 @@ function ListRoute(): ReactNode {
   );
 }
 
-function ListStop({ level, open, last }: { level: Level; open: boolean; last: boolean }): ReactNode {
+function ListStop({ level, open, best, last }: { level: Level; open: boolean; best: number | undefined; last: boolean }): ReactNode {
   const inner = (
     <>
       {!last && (
@@ -349,11 +353,12 @@ function ListStop({ level, open, last }: { level: Level; open: boolean; last: bo
           {!open && <span className="rounded-xs border border-line px-1 font-mono">soon</span>}
         </span>
       </span>
+      {best !== undefined && <ProgressStars right={best} className="mt-1" />}
     </>
   );
   const row = 'relative flex items-start gap-3 rounded-sm py-2 pr-2';
   return open ? (
-    <Link to={`/visualize/${level.id}`} aria-label={stopLabel(level, true)} className={`${row} transition-colors hover:bg-raised ${FOCUS_RING}`}>
+    <Link to={`/visualize/${level.id}`} aria-label={stopLabel(level, true, best)} className={`${row} transition-colors hover:bg-raised ${FOCUS_RING}`}>
       {inner}
     </Link>
   ) : (
