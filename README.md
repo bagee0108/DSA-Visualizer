@@ -45,21 +45,13 @@ npm run preview    # serve the production build locally
 
 ## Screenshots
 
-<!-- Phase 1 -->
-![Phase 1 - array algorithms](docs/phase-1.gif)
-<!-- TODO: record quicksort with the partition regions visible -->
+![Quicksort, mid-partition: the regions below and above the pivot, and the unexamined rest](docs/screenshots/arrays.png)
 
-<!-- Phase 2 -->
-![Phase 2 - tree algorithms](docs/phase-2.gif)
-<!-- TODO: record an AVL double rotation -->
+![An AVL tree about to rotate left at 20, with the code, call stack and counters on the same frame](docs/screenshots/trees.png)
 
-<!-- Phase 3 -->
-![Phase 3 - graph algorithms](docs/phase-3.gif)
-<!-- TODO: record Dijkstra with the priority queue panel -->
+![Dijkstra's algorithm skipping a stale entry, with the priority queue under the graph](docs/screenshots/graphs.png)
 
-<!-- Phase 4 -->
-![Phase 4 - advanced structures](docs/phase-4.gif)
-<!-- TODO: record a segment tree range query -->
+![A segment tree range query, answered from three whole ranges](docs/screenshots/advanced.png)
 
 ## Keyboard
 
