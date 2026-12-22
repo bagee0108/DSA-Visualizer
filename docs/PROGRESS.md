@@ -79,6 +79,35 @@ Against [ROADMAP.md](ROADMAP.md). Newest entry first under each heading.
 
 (One entry per item and per stop, newest first.)
 
+### 2026-12-22 brief, A4 to A7, and the end of Part A (done)
+
+- **A4, README.** Four real screenshots in `docs/screenshots/`, taken from the
+  built app at 1366x768 in the dark theme: quicksort mid-partition, an AVL
+  rotation, a stale entry in Dijkstra, a segment tree query. The dead .gif
+  links and their TODOs are gone.
+- **A5, repeated edges.** `0-1:4,0-1:9` is now "0-1:4 and 0-1:9 give one edge
+  two different weights. Keep one of them." Three tests.
+  - A weight against no weight (`0-1:4,0-1`) counts as different too; the
+    brief didn't say, and dropping the 4 or the gap silently is the same bug.
+  - **It found a real one:** "Ring with chords" with an even node count could
+    write a chord from both ends with two weights, and the parser hid it. The
+    preset now lists it once. The parsed graphs are unchanged over 1,400
+    builds (same hash before and after), and no golden changed.
+  - **Consequence:** a Dijkstra link shared earlier from such a ring now shows
+    the error instead of running. Removing the second edge fixes the link.
+  - The graph editor still merges a two-way pair without comparing weights
+    when a graph is switched to undirected: it says the pair "became one
+    edge", not which weight it kept. Not parsing, so left alone.
+- **A6, stars.** Off the path, the level headers and the legend. The component
+  stays; GAMIFICATION.md is updated.
+- **A7, audit.** Lockfile only: semver 6.3.2, source-map-js 1.3.0, vite 7.3.8.
+  Six alerts down to three (1 moderate, 2 critical), all vitest's own:
+  `vitest`, `@vitest/mocker` and `tinypool`. The fix is vitest 5, a breaking
+  change. `npm audit --omit=dev` finds 0, so nothing that ships is affected.
+
+**Part A is done and pushed to dev.** 808 tests (802 before), typecheck and
+build clean. Nothing else goes to dev from this brief.
+
 ### 2026-12-22 brief, A3: complexity text (done)
 
 The three named fixes are in: quicksort's space, merge sort's "only
