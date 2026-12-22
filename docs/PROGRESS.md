@@ -79,6 +79,44 @@ Against [ROADMAP.md](ROADMAP.md). Newest entry first under each heading.
 
 (One entry per item and per stop, newest first.)
 
+### 2026-12-22 brief, A3: complexity text (done)
+
+The three named fixes are in: quicksort's space, merge sort's "only
+guarantee", binary search's miss. A miss takes floor(log2 n) + 1 probes or
+one fewer: checked against the loop for every gap at n = 1 to 2,000.
+
+**Found while checking every other level's notes against its code. Listed
+only, nothing changed; the owner decides:**
+
+1. **Topological sort, time O(V + E).** Kahn's here takes the smallest ready
+   id, and the run counts a scan of the ready set for it, so it is
+   O(V^2 + E) on wide graphs: 150 nodes with no edges count 11,175
+   comparisons, 150 x 149 / 2. A plain queue would be O(V + E), a heap
+   O((V + E) log V).
+2. **Heapsort, best O(n log n).** True for distinct keys. With all keys equal
+   it is O(n): 200 equal values take 594 comparisons, 200 distinct ones 2,449.
+3. **A\*, best O(d log d) "with ties broken towards the goal".** This run
+   breaks ties by push order, as its last note says, so it does not get that
+   best case on open ground: corner to corner on an open 4 x 9 map it expands
+   35 of 36 squares for a path of 12.
+4. **Union-Find, worst O(log n).** Only with union by rank. The level also
+   offers "Naive" with compression off, where a find climbed 79 parents on a
+   chain of 80.
+5. **BST, best O(log n).** An operation whose key is at the root is O(1).
+   AVL and red-black say O(log n) best too; an AVL search can also stop at
+   the root.
+6. **Segment tree, best O(log n).** A query for the whole range reads the root
+   and stops: 1 node visited.
+7. **Binary heap, "the series sums to 2n".** The levels sifted sum to n; 2n is
+   the bound on comparisons, two per level.
+8. **Quicksort, "Worst case is a sorted array with a first/last pivot".** Not
+   the only one: equal values all go right of the pivot, so 200 equal values
+   take 20,494 comparisons even with median of three.
+9. **LIS, O(n log n).** That is the patience half. The run also fills the
+   O(n^2) table, as the first note says, but the four figures don't.
+10. **Fenwick, "no extra nodes: the tree is the array itself".** The code
+    copies the array into `tree`, so it holds a second array of n.
+
 ### 2026-12-22 brief, A1 and A2 (done)
 
 - **A1, flaky test.** `codeLines.test.ts` gets a 30 s timeout, for that file
