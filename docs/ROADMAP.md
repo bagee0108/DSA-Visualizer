@@ -186,5 +186,130 @@ on the item 9 stop report are recorded in PROGRESS.md.
   - A test that every step id a generator emits exists in the map.
   - No other languages yet.
 
-**Not yet:** the Figma redesign, multi-language code (Java, Python, C++),
-quizzes, accounts. Each comes later with its own brief.
+### Owner brief, 2026-12-22: Parts A to D, unattended
+
+Work through Parts A to D in order without waiting: the owner is asleep.
+CONTRIBUTING and the standing rules above apply, except where this brief says
+otherwise.
+
+**Ground rules**
+
+- Never touch main, Vercel settings, environment variables or domains. Never
+  rewrite history.
+- No new dependencies in any part.
+- One signed commit per logical change. If GPG signing fails, stop and leave
+  the changes uncommitted. Never commit unsigned.
+- After each item, run the typecheck, the suite and the build.
+- Never weaken a test, threshold or golden to get a pass, apart from the
+  timeout approved in A1.
+- If an item needs the owner's decision or can't be fixed properly, revert
+  only that item's changes, write the question in PROGRESS.md, and continue
+  with the next item that doesn't depend on it.
+- Update PROGRESS.md after every item, so a new session can resume if this
+  one is cut off.
+
+**Part A: cleanup (on dev)**
+
+1. Flaky test: in `src/algorithms/codeLines.test.ts`, the quicksort "every
+   step a frame or call names is in the JS code's map" case hits vitest's 5 s
+   default on a 2-core machine. A longer timeout is approved for this file's
+   tests only. Don't reduce cases or change assertions.
+2. Space key: in `src/playback/PlaybackProvider.tsx`, Space on a focused
+   button (Step forward, Copy link, theme toggle) toggles playback instead of
+   pressing the button. Skip the Space shortcut when the event target is
+   inside a button or other control that uses Space. Keep it working
+   everywhere else, and keep the arrow keys as they are. Check in a real
+   browser, and check race mode for the same bug.
+3. Complexity text:
+   - quicksort: space says O(log n), but this version recurses on both sides,
+     so the worst case is O(n). Show both.
+   - mergesort: "The only O(n log n) guarantee in this phase" is wrong, since
+     heapsort has one too. Reword it.
+   - binarySearch: "A miss costs the same as a hit" contradicts the O(1) best
+     case. Say that a hit can stop early, and check the exact bound for a miss
+     against the code.
+   - Then check the other levels' notes against their code. List anything
+     else found in PROGRESS.md; don't change it.
+4. README: docs/phase-1.gif to phase-4.gif don't exist. Replace them with real
+   screenshots of the running app, or remove the section if they can't be
+   captured.
+5. Duplicate edges: "0-1:4,0-1:9" silently keeps the first weight. When a
+   repeated edge has a different weight, return a clear parse error naming
+   both. Exact duplicates can still be ignored. In undirected graphs, 0-1 and
+   1-0 are the same edge. Add tests.
+6. Progress stars: hide the "not started" stars and the home page legend entry
+   until progress exists. Keep the component; Part C uses it.
+7. Run `npm audit fix` without --force. Only the lockfile should change.
+   Report what remains.
+
+Push dev when Part A is done. Don't push anything else to dev after that, so
+the owner can release it as it stands.
+
+**Part B: Java, Python and C++ (branch `feat/languages`, from dev after Part A)**
+
+1. Build the language picker in the code panel: JavaScript (default), Java,
+   Python, C++. Match the existing UI. It must be keyboard accessible and work
+   at 375 px. Remember the choice in localStorage under a namespaced key, in
+   try/catch, and update the /about privacy note. Don't put it in the URL.
+2. Add all three languages to binary search as the sample level: one listing
+   and one step-to-line map each. Compare it with the JS version step by step.
+   The picker and sample are approved in advance if every check below passes.
+3. Then do the remaining levels that have a code panel. Agents may split them
+   by family: arrays, trees, graphs, dynamic programming, backtracking and
+   strings. Agents only write listings, maps and tests in their own family's
+   files. The lead reviews and commits their work, one commit per family.
+4. Rules for listings: idiomatic in each language, the same algorithm and step
+   order as the JS listing, and no generator changes. If a language needs a
+   new step id, skip that listing and note it.
+5. Tests: every step a level emits maps to a real line in every listing.
+   Existing JS line traces must not change.
+6. Compile and run every listing on sample inputs against the expected
+   results, using whichever toolchains are already installed. Don't install
+   any. Say in PROGRESS.md which languages were run and which were only read
+   through.
+7. Measure the bundle size before and after. If it grows noticeably, load the
+   listings on demand.
+
+Push `feat/languages` when done. Don't merge it.
+
+**Part C: quizzes (branch `feat/quizzes`, from `feat/languages`)**
+
+1. Format: five questions per level, multiple choice with four options and one
+   correct answer. Mix "what happens next" questions built from real frames
+   with concept and complexity questions. Show a short explanation after each
+   answer.
+2. Stars: 1 for 3 correct, 2 for 4 correct, 3 for 5 correct. Keep the best
+   result. Retakes are unlimited.
+3. Store results only in this browser's localStorage, in try/catch, with a
+   "clear progress" control. Update the /about privacy note. Levels stay
+   unlocked whatever the score.
+4. Bring back the stars and legend from A6, showing real progress.
+5. Build the quiz UI and binary search first, check them with axe in both
+   themes, by keyboard and at 375 px, then do the other levels by family.
+6. Answers to frame-based questions must be computed from the generator, not
+   typed by hand. Test that every question has exactly one correct option.
+   List the hand-written questions in PROGRESS.md for review.
+
+Push `feat/quizzes` when done. Don't merge it.
+
+**Part D: proposals only, no code (on `feat/quizzes`)**
+
+1. `docs/REDESIGN.md`: a brief the owner can take into Figma. Cover the
+   screens and states to design, current problems (including graph labels and
+   the queue strip being too small to read on phones), constraints that must
+   survive (role colours, contrast, keyboard use), and three distinct
+   directions described in words.
+2. `docs/ACCOUNTS.md`: compare two or three backend options for accounts and a
+   leaderboard. Cover cost, dependencies, privacy, security, abuse and
+   cheating, and moving local progress into an account. Recommend one, and
+   list the decisions the owner needs to make.
+
+Commit and push these on `feat/quizzes`.
+
+**Finish:** stop with a short report: what's done in each part, commits and
+branches, test results, skipped items, questions, anything that couldn't be
+verified, and whether main can still fast-forward to dev. Don't start anything
+else. The owner handles all merges and releases.
+
+**Not yet:** building the redesign or accounts. Each comes later with its own
+brief.
