@@ -79,6 +79,173 @@ Against [ROADMAP.md](ROADMAP.md). Newest entry first under each heading.
 
 (One entry per item and per stop, newest first.)
 
+### 2026-12-22: Part C, quizzes and stars (feat/quizzes)
+
+All 34 levels have a quiz: 170 questions, 102 about a frame of a real run and
+68 written by hand. `4fccd21` engine, page and binary search; `efdc51d` stars;
+`b4aac4f` arrays and race mode; `a16577c` trees; `9ddf866` graphs; `9e96979`
+DP, KMP and backtracking; `2982dbc` the test that every open level has one;
+then the scroll fix for phones.
+
+**Choices made without the owner**
+
+- The quiz is a page, `/visualize/<id>/quiz`, reached by a Watch / Quiz switch
+  in the level header. A quiz does not pass its own link state on.
+- A question's options are shuffled; its five questions keep their order and
+  are the same on a retake.
+- A finished quiz with under three right shows three hollow stars, since that
+  is a real result. A level whose quiz was never finished shows none.
+- Results are saved with the fifth answer, as best right answers per level id
+  in `treewidth.progress.v1`. An abandoned quiz saves nothing.
+- "Clear progress" sits under the path and on /about, and asks once.
+- Questions written by hand show no picture.
+
+**Checked**
+
+- 1,132 tests, typecheck and build. For every quiz: five questions, at least
+  two of each kind, exactly one right option under several shuffles, the answer
+  recomputed from a fresh run, distinct options, finished text.
+- Every question was printed with its frame and read twice, by whoever wrote it
+  and again before committing.
+- In Chromium, all 34 quizzes from first question to result at 1366 light and
+  375 dark: no page errors, no sideways overflow, and axe clean on the first
+  answered question of each. Binary search in all four size and theme pairs,
+  every state, with the keyboard, and with localStorage refused.
+- Home reports `label-content-name-mismatch` on the level links. It did before
+  the quiz as well; not touched.
+- Bundle: the entry script went from 215.1 to 219.3 kB gzipped. The quizzes are
+  34 chunks loaded when opened, 53 kB gzipped together, 1.9 at most.
+
+**Not checked:** a real screen reader, Safari, Firefox, a real phone.
+
+**To know when reviewing**
+
+- `b4aac4f` holds a second change its message does not name (no picture on
+  questions written by hand). A separate commit for it did not run, and its
+  files went in with the next one. Left as it is, because history is not to be
+  rewritten; the message of `2982dbc` says so.
+- Frame answers are computed. Some of their *explanations* name values by hand
+  and would need an edit if the question's input changed.
+- Sudoku's question about undoing a guess uses a board with no solution, and
+  the one about a single place for a digit uses a board with several. Neither
+  affects the answer, and the prompts do not mention it.
+- A*: "never more than the true cost" is the level's own claim. As the code
+  never reopens a square, a heuristic has to be consistent too; the level's all
+  are.
+
+**Seen on the way, not changed**
+
+- BST: "After insert" counts height in levels, "Built" and "Done" in edges, so
+  the number drops by one with nothing changed.
+- Fenwick: a range query leaves the added cells in the "sum" strip while it
+  walks the subtracted ones, with nothing to tell them apart.
+
+**Written by hand, for the owner to review** (the right answer in italics; the
+wrong options and explanations are in `src/algorithms/*/quizzes/`)
+
+- **Binary search**
+  - Why does binary search need the array to be sorted? *One comparison has to rule out a whole side of the window*
+  - The array grows from 1,000 to 2,000 elements. What happens to the most probes a search can need? *It goes up by one*
+- **Two pointers**
+  - The two values under the pointers sum to less than the target. Why is it safe to drop the left value for good? *Even the largest partner it has left is too small*
+  - The array is not sorted, so you sort it with merge sort and then run two pointers. What does the whole job cost? *O(n log n)*
+- **Sliding window**
+  - Why does this sliding window need values that are not negative? *So that dropping a value from the left never raises the sum*
+  - There is a while loop inside the for loop. Why is the running time still O(n)? *left only moves forward, so it moves at most n times in total*
+- **Kadane's algorithm**
+  - When the current run has a negative sum, why can it be dropped? *Any run that goes on is larger without it in front*
+  - How much extra memory does the algorithm need for an array of n values, and why? *O(1), as each step needs only the sum just before it*
+- **Insertion sort**
+  - The key meets a value that is not larger than it. Why can the search for its place stop there? *The prefix is sorted, so nothing further left is larger*
+  - Insertion sort gets 1,000 different values that are already in order. How many comparisons does it make? *999*
+- **Merge sort**
+  - When the two heads of a merge are equal, merge sort takes the one from the left run. What does that achieve? *Equal values keep their original order*
+  - Where does the O(n log n) running time of merge sort come from? *About log n levels of merging, with n values handled on each*
+- **Quicksort**
+  - After a partition the pivot never moves again. Why not? *Smaller values are all left of it, and the others right of it*
+  - The pivot is always the last element. Why does an array that is already sorted then take O(n^2)? *Each partition leaves one side with all but the pivot*
+- **Heapsort**
+  - When a value is sifted down, why does it swap with the larger of its two children? *The child that moves up must not be smaller than the other*
+  - Heapsort and merge sort are both O(n log n) in the worst case. What does heapsort do better? *It needs only O(1) extra memory*
+- **Tree traversals**
+  - You want the size of every subtree, each worked out from the sizes of the children. Which order visits the nodes at the right time? *Post-order*
+  - What decides how deep the call stack of a recursive traversal gets? *The height of the tree*
+- **BST insert / delete / search**
+  - A node with two children is replaced by the smallest key of its right subtree. Why is the node that held that key easy to remove? *It never has a left child*
+  - The keys 1 to 100 are inserted into an empty BST in increasing order. How many keys does a search for 100 look at? *100*
+- **AVL tree**
+  - Why is the tree still a binary search tree after a rotation? *The keys, read from left to right, stay in the same order*
+  - On the way back up, how many nodes can need rebalancing, each with a single or a double rotation? *Insert: at most one. Delete: up to one per level.*
+- **Red-black tree**
+  - Why does a new node start out red rather than black? *A black one would add a black node to some paths only*
+  - Take all the paths from the root down to an empty place. How long can the longest be, compared with the shortest? *At most twice as long*
+- **Binary heap**
+  - Why does pop move the last leaf to the root, instead of just moving the larger child up? *The tree stays complete, with no gap in the array*
+  - A single sift down can take log n steps. Why does heapify still take only O(n) time in total? *Most nodes are near the bottom and can sink only a little*
+- **Trie**
+  - The words card and care are in a trie, so the path c, a, r exists. How does the trie know whether car was stored as a word? *The node at the end of the path is marked*
+  - A trie grows from 1,000 words to 1,000,000. What happens to the number of steps needed to walk down the prefix "app"? *It does not change*
+- **Breadth-first search**
+  - BFS never changes a distance once it is set. Why is the first path it finds to a node already a shortest one, counted in edges? *Nodes leave the queue in order of their distance*
+  - BFS takes O(V + E) time for V nodes and E edges. In an undirected graph, where does the E come from? *Each edge is looked at once from each end*
+- **Depth-first search**
+  - Node v is discovered after node u, but before u finishes. What does that tell you? *v is below u in the DFS tree*
+  - A connected graph has V nodes. How deep can the recursion get in the worst case? *V calls, when the search follows one long path*
+- **Dijkstra's algorithm**
+  - When a node leaves the queue with the smallest distance, Dijkstra treats that distance as final. What makes this safe? *No weight is negative, so a detour cannot cost less*
+  - Dijkstra with a binary heap takes O(E log V) time. Where does the log V come from? *Moving an entry through the levels of the heap*
+- **Union-Find**
+  - Leave path compression aside. Why does union by rank put the root of the shorter tree under the root of the taller one? *The joined tree is then no taller than before*
+  - With union by rank but no path compression, a set has 1,024 nodes. What is the most parents one find can have to climb? *10*
+- **Topological sort**
+  - The DFS version puts each node at the front of the order at the moment it finishes. Why is that the right place? *Everything it can reach is already in the order*
+  - Kahn's algorithm keeps an in-degree for each node. Why does that make the whole run O(V + E)? *Each edge lowers one in-degree, once in the whole run*
+- **Kruskal's MST**
+  - Kruskal skips an edge whose two ends are already in the same tree. Why can that never make the result heavier than it has to be? *Its ends are already joined by edges that are no heavier*
+  - Kruskal uses union by rank and path compression. Which part of the work grows fastest as edges are added? *Sorting the edges by weight*
+- **Prim's MST**
+  - Why is it always safe for Prim to take the cheapest edge leaving the tree? *Some edge has to link the tree to the rest, and none is cheaper*
+  - With a binary heap as its queue, what makes Prim take O(E log V) time? *Up to one push for each edge, at about log V each*
+- **Bellman-Ford**
+  - There are V nodes. After V − 1 passes, some edge still lowers a distance. What does that prove? *A negative cycle can be reached from the start*
+  - On a graph with V nodes and E edges, about how many edge checks does Bellman-Ford make in the worst case? *V × E, a pass over every edge for almost every node*
+- **A* pathfinding**
+  - A* stops when it takes G from the open set. Which property of h guarantees that the path found is a shortest one? *It is never more than the true cost to G*
+  - A map has V open squares, each with at most 8 neighbours. Why is the worst case O(V log V)? *There are O(V) heap operations, each O(log V)*
+- **Tarjan SCC**
+  - An edge leads to a node whose component is already closed. Why is it right to ignore that edge? *That component has no path back to the current node*
+  - What keeps Tarjan's algorithm to O(V + E) time? *One search visits each node once and follows each edge once*
+- **Longest increasing subsequence**
+  - Why can the right pile be found with a binary search? *The pile tops always increase from left to right*
+  - The array doubles in length. In the worst case, how does the work grow for the look-back table and for the piles? *Table: about 4 times. Piles: a little over 2 times.*
+- **Longest common subsequence**
+  - When the two characters differ, why is it enough to look at the cell above and the cell to the left? *They cannot both end the subsequence, so one can be dropped*
+  - Only the length of the answer is wanted, not its letters. Which part of the table is enough to keep while filling it row by row? *The row being filled and the row above it*
+- **Edit distance**
+  - Why does the first column of the table count up 0, 1, 2, 3 instead of being all zeros? *Turning i characters into an empty string takes i deletes*
+  - Both strings become twice as long. What happens to the work of filling the table? *It grows about fourfold*
+- **0/1 knapsack**
+  - With one rolling row, why is each item processed from the largest capacity down to the smallest? *Going up instead could take the same item twice*
+  - The items stay the same, but the capacity goes from 100 to 1,000. What happens to the work of filling the table? *It grows about tenfold*
+- **KMP**
+  - After a mismatch, why does i never have to move back in the text? *The matched characters are known, and pi says how many still fit*
+  - The text has 1,000 characters and the pattern has 100. With pi already built, roughly how many comparisons can the search need at worst? *About 2,000*
+- **Segment tree**
+  - A node's range lies wholly inside the query. Why does the query not go down to its children? *The node already holds the sum of all the elements below it*
+  - A table of prefix sums also answers range sums. When elements keep changing, what makes a segment tree the better choice? *An update takes O(log n) instead of O(n)*
+- **Fenwick tree (BIT)**
+  - What does the lowest 1 bit of i say about tree[i]? *How many elements it sums, ending at a[i]*
+  - What decides how many cells are read to get the sum of a[1..i]? *How many 1 bits i has*
+- **N-Queens**
+  - Why does the search check a square before placing the queen, instead of checking each full board at the end? *One attacked square rules out every board that contains it*
+  - Ignore the diagonals. In how many ways can n queens be placed on an n by n board, one in each row and no two in the same column? *n!*
+- **Sudoku solver**
+  - When it has to guess, why does the solver choose the square with the fewest candidates? *There are fewer wrong digits to try in that square*
+  - What does the solver have to keep in memory so that it can undo a failed guess? *One saved board for each guess that is still open*
+- **Race mode**
+  - Why does the race clock count operations instead of animation frames? *One frame can stand for more work in one sort than in another*
+  - Quicksort here pivots on the last element. Which two of the four racers stay O(n log n) whatever order the input is in? *Merge sort and heapsort*
+
 ### 2026-12-22 brief, Part B: Java, Python and C++ in the code panel (done)
 
 On `feat/languages`, from dev `36750fe`. Nothing merged.
