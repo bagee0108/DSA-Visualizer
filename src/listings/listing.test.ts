@@ -25,9 +25,13 @@ describe('listing()', () => {
 });
 
 describe('the language choice', () => {
-  it('reads a saved id, and anything else as JavaScript', () => {
+  it('reads a saved id, and anything else as TypeScript', () => {
     for (const { id } of LANGUAGES) expect(languageFrom(id)).toBe(id);
     for (const bad of [null, '', 'rust', 'JS']) expect(languageFrom(bad)).toBe('js');
+  });
+
+  it('calls the first one TypeScript, under the id that choices were saved with before', () => {
+    expect(LANGUAGES.map(({ id, label }) => `${id}: ${label}`)).toEqual(['js: TypeScript', 'java: Java', 'python: Python', 'cpp: C++']);
   });
 
   it('neither reads nor saves by throwing when storage is not there', () => {
@@ -49,12 +53,12 @@ describe('what the panel shows', () => {
     expect(python.lineOf('no such step')).toBe(0);
   });
 
-  it('shows JavaScript, and says why, when the code is missing or did not load; nothing while it loads', () => {
+  it('shows TypeScript, and says why, when the code is missing or did not load; nothing while it loads', () => {
     expect(shownListing(binarySearch, 'js', undefined)).toMatchObject({ language: 'js', note: null });
     expect(shownListing(binarySearch, 'java', undefined)).toMatchObject({ language: 'java', lines: [], note: 'Loading the Java code.' });
     const failed = shownListing(binarySearch, 'java', null);
-    expect(failed).toMatchObject({ language: 'js', lines: binarySearch.codeLines, note: 'The Java code did not load, so this is JavaScript.' });
-    expect(shownListing(binarySearch, 'cpp', {}).note).toBe('This level has no C++ code yet, so this is JavaScript.');
+    expect(failed).toMatchObject({ language: 'js', lines: binarySearch.codeLines, note: 'The Java code did not load, so this is TypeScript.' });
+    expect(shownListing(binarySearch, 'cpp', {}).note).toBe('This level has no C++ code yet, so this is TypeScript.');
   });
 
   it('has nothing to load for a level without a listings file', () => {

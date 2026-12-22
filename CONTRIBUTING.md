@@ -148,7 +148,8 @@ board, with a frameless reference search.
 
 ## 5. Add the other languages' listings
 
-The code panel offers Java, Python and C++ beside the JavaScript. They live in
+The code panel offers Java, Python and C++ beside the TypeScript, whose
+language id is still `js`. They live in
 `src/algorithms/<family>/listings/<level id>.ts`, one file per level, and the
 panel loads that file only when a reader picks one of them. Copy
 `arrays/listings/binary-search.ts`:

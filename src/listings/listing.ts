@@ -1,5 +1,5 @@
 /**
- * Code listings in the languages other than JavaScript. A level's JS listing
+ * Code listings in the languages other than TypeScript. A level's own listing
  * lives with its generator (`meta.code`, `meta.stepLines`); the others live in
  * `src/algorithms/<family>/listings/<level id>.ts`, one file per level, loaded
  * only when a reader picks one (see load.ts). Generators know nothing of them:
@@ -8,8 +8,9 @@
 
 import type { StepLines } from '../core/steps';
 
+/** 'js' is TypeScript: the listings have types. The id stays, because it is what a saved choice and the `run.ts` files say. */
 export const LANGUAGES = [
-  { id: 'js', label: 'JavaScript' },
+  { id: 'js', label: 'TypeScript' },
   { id: 'java', label: 'Java' },
   { id: 'python', label: 'Python' },
   { id: 'cpp', label: 'C++' },

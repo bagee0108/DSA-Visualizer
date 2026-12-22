@@ -1,4 +1,4 @@
-/** The code to show for a level in the chosen language, falling back to JavaScript with a reason when there is none. */
+/** The code to show for a level in the chosen language, falling back to TypeScript with a reason when there is none. */
 
 import { useEffect, useMemo, useState } from 'react';
 
@@ -23,9 +23,9 @@ export function shownListing(algorithm: RegisteredAlgorithm, language: Language,
   if (language === 'js') return { ...js, note: null };
   const label = languageLabel(language);
   if (listings === undefined) return { language, lines: NO_LINES, lineOf: () => 0, note: `Loading the ${label} code.` };
-  if (listings === null) return { ...js, note: `The ${label} code did not load, so this is JavaScript.` };
+  if (listings === null) return { ...js, note: `The ${label} code did not load, so this is TypeScript.` };
   const own = listings[language];
-  if (own === undefined) return { ...js, note: `This level has no ${label} code yet, so this is JavaScript.` };
+  if (own === undefined) return { ...js, note: `This level has no ${label} code yet, so this is TypeScript.` };
   return { language, lines: own.code.split('\n'), lineOf: (step) => (step === null ? 0 : (own.stepLines[step] ?? 0)), note: null };
 }
 
