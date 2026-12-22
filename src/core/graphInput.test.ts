@@ -42,6 +42,31 @@ describe('edge list parsing', () => {
     expect(directed.ok && directed.value.edges.length).toBe(2);
   });
 
+  it('refuses a repeated edge whose weight differs, naming both', () => {
+    const error = (raw: string, directed = false): string => {
+      const parsed = parseEdgeList(raw, { directed });
+      return parsed.ok ? 'ok' : parsed.error;
+    };
+    expect(error('0-1:4,0-1:9')).toBe('0-1:4 and 0-1:9 give one edge two different weights. Keep one of them.');
+    expect(error('0-1:4,0-1:9', true)).toBe('0-1:4 and 0-1:9 give one edge two different weights. Keep one of them.');
+    expect(error('0-1:4,1-0:9')).toBe('0-1:4 and 1-0:9 give one edge two different weights. In an undirected graph both are the same edge. Keep one of them.');
+    expect(error('0-1:4, 2-3:1, 0-1'), 'a weight against none').toBe('0-1:4 and 0-1 give one edge two different weights. Keep one of them.');
+    expect(error('0-1,0-1:4')).toContain('0-1 and 0-1:4');
+  });
+
+  it('still ignores an exact duplicate, and a weight written another way', () => {
+    for (const raw of ['0-1:4,0-1:4', '0-1:4,1-0:4', '0-1:4,0-1:4.0', '0-1,0-1']) {
+      const parsed = parseEdgeList(raw);
+      expect(parsed.ok && parsed.value.edges.length, raw).toBe(1);
+    }
+  });
+
+  it('lets the two directions of a directed pair weigh differently, and sizes the slider for them', () => {
+    const parsed = parseEdgeList('0-1:4,1-0:9', { directed: true });
+    expect(parsed.ok && parsed.value.edges).toEqual([{ from: 0, to: 1, weight: 4 }, { from: 1, to: 0, weight: 9 }]);
+    expect(graphSizeOf({ g: '0-1:4,1-0:9', directed: '1' })).toBe(2);
+  });
+
   it('round-trips through the formatter', () => {
     const text = formatEdgeList([{ from: 0, to: 1 }, { from: 1, to: 2, weight: 3 }], [5]);
     expect(text).toBe('0-1,1-2:3,5');

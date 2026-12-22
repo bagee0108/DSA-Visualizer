@@ -44,7 +44,7 @@ export function parseEdgeList(raw: string, options: EdgeListOptions = {}): Parse
   if (tokens.length === 0) return { ok: false, error: 'Give at least one edge, like 0-1.' };
 
   const edges: EdgeListEdge[] = [];
-  const seen = new Set<string>();
+  const seen = new Map<string, { readonly token: string; readonly weight: number | undefined }>();
   let maxId = -1;
   let weightedCount = 0;
 
@@ -58,11 +58,17 @@ export function parseEdgeList(raw: string, options: EdgeListOptions = {}): Parse
     if (to > maxId) maxId = to;
     if (from === to) return { ok: false, error: `${token} is a self-loop; an edge must join two different nodes.` };
     const key = options.directed === true ? `${from}>${to}` : `${Math.min(from, to)}-${Math.max(from, to)}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    if (match[3] !== undefined) {
+    const weight = match[3] === undefined ? undefined : Number(match[3]);
+    const first = seen.get(key);
+    if (first !== undefined) {
+      if (first.weight === weight) continue;
+      const same = Number(TOKEN.exec(first.token)?.[1]) === from ? '' : ' In an undirected graph both are the same edge.';
+      return { ok: false, error: `${first.token} and ${token} give one edge two different weights.${same} Keep one of them.` };
+    }
+    seen.set(key, { token, weight });
+    if (weight !== undefined) {
       weightedCount += 1;
-      edges.push({ from, to, weight: Number(match[3]) });
+      edges.push({ from, to, weight });
     } else {
       edges.push({ from, to });
     }
@@ -207,9 +213,9 @@ export const startField: FieldSpec = {
   max: MAX_GRAPH_NODES - 1,
 };
 
-/** Node count for the size slider: the edge list decides it, not a value count. */
+/** Node count for the size slider: the edge list decides it, not a value count. Read as directed, so a two-way pair with a weight each way still counts. */
 export function graphSizeOf(params: ParamMap): number {
-  const parsed = parseEdgeList(params.g ?? '');
+  const parsed = parseEdgeList(params.g ?? '', { directed: true });
   return parsed.ok ? parsed.value.nodeCount : 0;
 }
 

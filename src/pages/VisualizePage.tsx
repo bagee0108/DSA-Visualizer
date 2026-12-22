@@ -149,7 +149,7 @@ function AlgorithmView({ algorithm }: { algorithm: RegisteredAlgorithm }): React
   );
 
   const weightedLevel = useMemo(() => {
-    const list = parseEdgeList(algorithm.defaults.g ?? '');
+    const list = parseEdgeList(algorithm.defaults.g ?? '', { directed: true });
     return list.ok && list.value.weighted;
   }, [algorithm]);
 

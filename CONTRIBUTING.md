@@ -366,6 +366,9 @@ g=0-1,0-2,1-3:5,2-3:2,7
   below the maximum exists, so `7` alone is a graph of eight nodes.
 - Direction is a separate param (`directed=1`); for undirected graphs each
   edge is listed once.
+- A repeated edge is ignored when its weight is the same. With a different
+  weight, or a weight against none, the list is refused with both named. In an
+  undirected graph `0-1` and `1-0` are the same edge.
 - Tokens are separated by commas, which the query-string serializer keeps
   literal (it also keeps `:`), so the URL is readable and the same length as
   the field.
