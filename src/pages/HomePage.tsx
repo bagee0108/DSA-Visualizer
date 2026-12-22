@@ -67,12 +67,6 @@ function Legend(): ReactNode {
           soon
         </li>
       )}
-      <li className="flex items-center gap-1.5">
-        <svg viewBox="0 0 12 12" className="h-3 w-3 text-edge" aria-hidden="true">
-          <path d="M6 1.2l1.4 3 3.2.3-2.4 2.2.7 3.2L6 8.3 3.1 9.9l.7-3.2L1.4 4.5l3.2-.3z" fill="none" stroke="currentColor" />
-        </svg>
-        your progress, once there is any
-      </li>
     </ul>
   );
 }

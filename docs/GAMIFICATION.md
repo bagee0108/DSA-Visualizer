@@ -9,8 +9,8 @@ quiz is scored are decisions for the work that builds them.
 
 ## The rule the current UI follows
 
-Every slot is drawn in its truthful empty state. Stars are outlines, the header
-says "not started", and nothing is filled, counted or marked complete. Pages
+Every slot stays out of sight until it has something true to show. No stars are
+drawn, and nothing is filled, counted or marked complete. Pages
 that do not exist get no link, not a disabled one. Keep that rule: an empty
 slot is better than a number that is not real.
 
@@ -29,7 +29,7 @@ of the route.
 
 | what | where it goes | today |
 | --- | --- | --- |
-| Stars per level | `ProgressStars` in `src/components/level.tsx`. It is used on every route stop and in the visualizer header. | Always three outlines, labelled "Progress: not started". Give it an earned count and it fills in place, with no layout change. |
+| Stars per level | `ProgressStars` in `src/components/level.tsx`, for every route stop and the visualizer header, with an entry in the home page legend. | On no page: three outlines on every level said nothing. The component stays; bring it back with an earned count. |
 | Progress along the path | `Route` in `src/components/Route.tsx`. `layout()` already computes `along`, each stop's distance from level 1, and `routePath()` draws any prefix of the route. | The orange line marks *open* levels. Progress would be a second path over it, drawn to the last level completed, and it can reuse the reveal keyframes. |
 | XP total | The profile slot in the app header (`src/App.tsx`, the empty `w-32` box). | Empty on purpose. |
 | Quiz mode | The visualizer header's reserved room (`src/pages/VisualizePage.tsx`, the empty `w-32` box before the level steps). That is where a Watch / Quiz switch goes. In quiz mode the right-hand column would take the quiz panel. | Empty on purpose. No control is drawn until quizzes exist. |

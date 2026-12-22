@@ -15,7 +15,7 @@ import { FrameAnnouncer } from '../components/FrameAnnouncer';
 import { InputPanel } from '../components/InputPanel';
 import { Player } from '../components/Player';
 import { PrecomputeBar } from '../components/PrecomputeBar';
-import { ProgressStars, TierLabel } from '../components/level';
+import { TierLabel } from '../components/level';
 import { GraphEditor } from '../components/GraphEditor';
 import { Button, ButtonLink, Chip, Kbd } from '../components/ui';
 import { editorDrawing, editorGraphFrom, editorParams, type EditorGraph } from '../core/graphEdit';
@@ -300,7 +300,7 @@ export interface LevelHeaderProps {
   readonly shareable: boolean;
 }
 
-/** A level page's header: prompt and name, level, tier and stars, the blurb, and the neighbours and Copy link. */
+/** A level page's header: prompt and name, level and tier, the blurb, and the neighbours and Copy link. */
 export function LevelHeader({ id, name, blurb, folder: fallback, what, shareable }: LevelHeaderProps): ReactNode {
   const [copied, setCopied] = useState(false);
   const level = levelFor(id);
@@ -330,8 +330,6 @@ export function LevelHeader({ id, name, blurb, folder: fallback, what, shareable
           <span className="font-mono tabular-nums">lv {String(level.number).padStart(2, '0')}</span>
           <span className="h-3.5 w-px bg-line" aria-hidden="true" />
           <TierLabel tier={level.tier} />
-          <span className="h-3.5 w-px bg-line" aria-hidden="true" />
-          <ProgressStars withLabel />
         </div>
       )}
 

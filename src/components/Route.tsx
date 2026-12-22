@@ -27,7 +27,7 @@ import {
 import { isOpen, LANE_IDS, LEVELS, TIER_LABEL, type Level } from '../core/levels';
 import { usePrefersReducedMotion } from '../hooks/useMotion';
 import { Link } from '../router/router';
-import { ProgressStars, TierGlyph } from './level';
+import { TierGlyph } from './level';
 import { FOCUS_RING } from './ui';
 
 /**
@@ -145,7 +145,6 @@ function StopBody({ level, open }: { level: Level; open: boolean }): ReactNode {
           <span className="rounded-xs border border-line px-1 font-mono">soon</span>
         )}
       </span>
-      {open && <ProgressStars />}
     </>
   );
 }
@@ -350,7 +349,6 @@ function ListStop({ level, open, last }: { level: Level; open: boolean; last: bo
           {!open && <span className="rounded-xs border border-line px-1 font-mono">soon</span>}
         </span>
       </span>
-      {open && <ProgressStars />}
     </>
   );
   const row = 'relative flex items-start gap-3 rounded-sm py-2 pr-2';

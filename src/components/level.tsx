@@ -1,7 +1,7 @@
 /**
- * The marks a level carries wherever it appears: its difficulty, and a slot
- * for progress. Progress does not exist yet, so the slot is drawn in its empty
- * state and says so. It fills in later without a layout change.
+ * The marks a level carries wherever it appears: its difficulty, and its
+ * progress. Progress does not exist yet, so no page draws the stars; the
+ * component stays for when it does.
  */
 
 import type { ReactNode } from 'react';
@@ -38,7 +38,7 @@ export function TierLabel({ tier, className }: { tier: Tier; className?: string 
 
 const STAR = 'M6 1.2l1.4 3 3.2.3-2.4 2.2.7 3.2L6 8.3 3.1 9.9l.7-3.2L1.4 4.5l3.2-.3z';
 
-/** Three outline stars. Never filled until there is real progress to show. */
+/** Three outline stars. On no page until there is real progress to show. */
 export function ProgressStars({ withLabel = false, className }: { withLabel?: boolean; className?: string }): ReactNode {
   return (
     <span className={`inline-flex items-center gap-1.5 ${className ?? ''}`} role="img" aria-label="Progress: not started">
