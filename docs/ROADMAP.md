@@ -313,3 +313,36 @@ else. The owner handles all merges and releases.
 
 **Not yet:** building the redesign or accounts. Each comes later with its own
 brief.
+
+### Owner brief, 2026-12-22 (after Parts A to D): nine fixes
+
+On `feat/quizzes`. The ground rules of the brief above hold: signed commits, no
+new dependencies, never touch main or Vercel, never rewrite history. Don't
+upgrade Vitest, and don't start the redesign or accounts. Typecheck, suite and
+build after each item. Then update PROGRESS.md, push `feat/quizzes`, and stop
+with a short report, including whether main can fast-forward to it.
+
+1. Fix the four JS line maps that point one line too low (merge sort, Kadane,
+   sliding window, two pointers). Re-recording the line traces is approved for
+   those four levels only; every other trace stays identical.
+2. Rename the "JavaScript" language option to "TypeScript" everywhere users see
+   it. Saved language choices keep working.
+3. Quiz fixes.
+   - A*: the code never reopens a square, so "never more than the true cost"
+     isn't enough. Question, answer and explanation say h must be consistent: it
+     never drops by more than the cost of the step. Check that every wrong
+     option is still wrong. Fix the same claim in the level's notes.
+   - Topological sort: the Kahn's question is about a version with a plain
+     queue, which is O(V + E). Explain that this level picks the smallest ready
+     id by scanning, which makes it O(V^2 + E).
+4. Knapsack: don't say "Nothing fits" when items fit but are worth 0.
+5. BST: count height the same way in every message.
+6. Fenwick: in range queries, show clearly which cells are added and which are
+   subtracted, not by colour alone.
+7. Fix the ten complexity claims listed under A3 in PROGRESS.md. Text only, not
+   the algorithms.
+8. Slow tests: `topoSort.test.ts` "holds every structural invariant on every
+   preset, by both methods" also hits the 5 s timeout on a 2-core machine. A 30 s
+   default testTimeout is approved for the whole suite. No assertion or case
+   changes.
+9. Fix the label-content-name-mismatch warning on the home page level links.
