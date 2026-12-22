@@ -356,7 +356,9 @@ export const knapsack = defineAlgorithm<KnapsackInput>({
       phase: 'done',
       explanation:
         taken.length === 0
-          ? `Nothing fits, so the best value is 0.`
+          ? weights.some((weight) => weight <= capacity)
+            ? `Every item that fits is worth 0, so the bag stays empty and the best value is 0.`
+            : `Nothing fits, so the best value is 0.`
           : `Take ${taken.map((item) => item.id).join(', ')}: weight ${carried} of ${capacity}, value ${best}. No other choice of items that fits is worth more.`,
       highlights: { candidate: taken.map((item) => `output:${item.id}`), sorted: [d(capacity)] },
       strips: strips(),

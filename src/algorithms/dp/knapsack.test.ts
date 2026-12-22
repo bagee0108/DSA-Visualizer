@@ -64,6 +64,16 @@ describe('knapsack: correctness', () => {
     const frames = solve([5, 6], [10, 20], 4);
     expect(bestOf(frames)).toBe(0);
     expect(takenOf(frames)).toEqual([]);
+    expect(lastFrame(frames).explanation).toBe('Nothing fits, so the best value is 0.');
+  });
+
+  it('does not say that nothing fits when what fits is worth 0', () => {
+    for (const [weights, values] of [[[2, 3], [0, 0]], [[2, 9], [0, 20]]] as const) {
+      const frames = solve(weights, values, 5);
+      expect(bestOf(frames)).toBe(0);
+      expect(takenOf(frames)).toEqual([]);
+      expect(lastFrame(frames).explanation).toBe('Every item that fits is worth 0, so the bag stays empty and the best value is 0.');
+    }
   });
 
   it('keeps the rolling row equal to the last finished table row', () => {
