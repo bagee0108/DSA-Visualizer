@@ -300,6 +300,11 @@ function parse(params: ParamMap): ParseResult<BstInput> {
   return { ok: true, value: { keys: keys.value, ops: ops.value } };
 }
 
+/** The height every message gives: levels, so a single node has height 1 and no tree has 0, as in the AVL and red-black levels. */
+function levels(scene: TreeScene): number {
+  return scene.height(scene.root) + 1;
+}
+
 export const bst = defineAlgorithm<BstInput>({
   meta: {
     id: 'bst',
@@ -337,13 +342,13 @@ export const bst = defineAlgorithm<BstInput>({
         yield* insert(scene, key, 'build');
         yield scene.frame({
           step: null,
-          explanation: `After insert ${key}: ${scene.size} nodes, height ${scene.height(scene.root) + 1}.`,
+          explanation: `After insert ${key}: ${scene.size} nodes, height ${levels(scene)}.`,
           phase: 'build',
         });
       }
       yield scene.frame({
         step: null,
-        explanation: `Built: ${scene.size} nodes, height ${scene.height(scene.root)}. A perfect tree of this size would have height ${Math.floor(Math.log2(Math.max(1, scene.size)))}.`,
+        explanation: `Built: ${scene.size} nodes, height ${levels(scene)}. A perfect tree of this size would have height ${Math.floor(Math.log2(Math.max(1, scene.size))) + 1}.`,
         phase: 'build',
       });
     }
@@ -354,7 +359,7 @@ export const bst = defineAlgorithm<BstInput>({
       else yield* search(scene, op.key);
       yield scene.frame({
         step: null,
-        explanation: `After ${op.kind} ${op.key}: ${scene.size} nodes, height ${scene.height(scene.root) + 1}.`,
+        explanation: `After ${op.kind} ${op.key}: ${scene.size} nodes, height ${levels(scene)}.`,
         phase: op.kind,
       });
     }
@@ -362,7 +367,7 @@ export const bst = defineAlgorithm<BstInput>({
     const counters = scene.counters();
     yield scene.frame({
       step: null,
-      explanation: `Done. ${scene.size} nodes, height ${scene.height(scene.root)}, ${counters.comparisons} comparisons in total.`,
+      explanation: `Done. ${scene.size} nodes, height ${levels(scene)}, ${counters.comparisons} comparisons in total.`,
       phase: 'done',
     });
   },

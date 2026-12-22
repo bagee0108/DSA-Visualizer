@@ -121,6 +121,26 @@ describe('bst: search and insert', () => {
   });
 });
 
+describe('bst: the height it reports', () => {
+  it('is the number of levels in every message, from no tree at all to a chain', () => {
+    const cases = [run([50, 30, 70, 20, 40, 60, 80, 35], 'insert 55; delete 50; search 45'), run([1, 2, 3, 4, 5]), run([7], 'delete 7')];
+    for (const frames of cases) {
+      const said = frames.flatMap((frame) => {
+        const height = /nodes, height (\d+)/.exec(frame.explanation)?.[1];
+        return height === undefined ? [] : [[Number(height), treeHeight(treeOf(frame))]];
+      });
+      expect(said.length).toBeGreaterThan(2);
+      for (const [height, levels] of said) expect(height).toBe(levels);
+    }
+  });
+
+  it('compares with a perfect tree in levels too', () => {
+    const built = (keys: readonly number[]): string => run(keys).find((frame) => frame.explanation.startsWith('Built'))?.explanation ?? '';
+    expect(built([4, 2, 6, 1, 3, 5, 7])).toContain('height 3. A perfect tree of this size would have height 3.');
+    expect(built([1, 2, 3, 4, 5, 6, 7, 8])).toContain('height 8. A perfect tree of this size would have height 4.');
+  });
+});
+
 describe('bst: frame hygiene', () => {
   it('holds every structural invariant', () => {
     expectFrameHygiene(bst, runFrames(bst, {}));
