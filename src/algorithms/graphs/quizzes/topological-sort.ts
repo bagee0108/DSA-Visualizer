@@ -60,9 +60,9 @@ export const quiz: QuizSpec = [
   {
     kind: 'concept',
     id: 'cost',
-    prompt: "Kahn's algorithm keeps an in-degree for each node. Why does that make the whole run O(V + E)?",
+    prompt: "A version of Kahn's algorithm keeps the ready nodes in a plain queue and takes them from the front. Why is its whole run O(V + E)?",
     answer: 'Each edge lowers one in-degree, once in the whole run',
     wrong: ['Each placed node has every in-degree counted again', 'Each edge is followed once for every node placed', 'Each node waits for at most one other node'],
-    explain: 'Every node is placed once, and its outgoing edges are followed only then. Counting the in-degrees from scratch after each placement would cost far more.',
+    explain: 'Every node is placed once, and its outgoing edges are followed only then. Taking the front of a queue costs the same however long it is. This level takes the smallest ready id instead, and scans the ready nodes to find it, which makes it O(V^2 + E).',
   },
 ];
