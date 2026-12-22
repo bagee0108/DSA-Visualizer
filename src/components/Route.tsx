@@ -28,7 +28,7 @@ import { isOpen, LANE_IDS, LEVELS, TIER_LABEL, type Level } from '../core/levels
 import { usePrefersReducedMotion } from '../hooks/useMotion';
 import { Link } from '../router/router';
 import { useProgress } from '../progress/progress';
-import { ProgressStars, starsText, TierGlyph } from './level';
+import { ProgressStars, TierGlyph } from './level';
 import { FOCUS_RING } from './ui';
 
 /**
@@ -114,10 +114,19 @@ function routePath(geometry: Geometry, end: number): string {
   return d;
 }
 
-/** Starts with the visible text ("01 Binary search"), so a spoken command finds it (WCAG 2.5.3). */
-function stopLabel(level: Level, open: boolean, best?: number): string {
-  const visible = `${String(level.number).padStart(2, '0')} ${level.name}`;
-  return `${visible}: level ${level.number}, ${level.lane}, ${TIER_LABEL[level.tier]}${open ? '' : ', coming soon'}${best === undefined ? '' : `, ${starsText(best)}`}`;
+/** The name of a stop that is not a link yet. Starts with its visible text, "01 Binary search". */
+function soonLabel(level: Level): string {
+  return `${String(level.number).padStart(2, '0')} ${level.name}: ${level.lane}, ${TIER_LABEL[level.tier]}, coming soon`;
+}
+
+/**
+ * An open stop's link is named by its own text, so a spoken command always
+ * finds what is on screen (WCAG 2.5.3). This adds, for a screen reader only,
+ * what the text leaves to the page around it: the lane, and the tier where
+ * "start here" stands in its place.
+ */
+function StopContext({ level }: { level: Level }): ReactNode {
+  return <span className="sr-only">{level.number === 1 ? `${TIER_LABEL[level.tier]}, ${level.lane}` : level.lane}</span>;
 }
 
 const NODE = 'relative z-10 h-[18px] w-[18px] shrink-0 rounded-full border-2';
@@ -146,6 +155,7 @@ function StopBody({ level, open, best }: { level: Level; open: boolean; best: nu
           <span className="rounded-xs border border-line px-1 font-mono">soon</span>
         )}
       </span>
+      <StopContext level={level} />
       {best !== undefined && <ProgressStars right={best} />}
     </>
   );
@@ -267,15 +277,14 @@ function WindingRoute({ width }: { width: number }): ReactNode {
                 <Link
                   to={`/visualize/${stop.level.id}`}
                   className={`group grid justify-items-center gap-1 rounded-sm pb-1 text-center ${FOCUS_RING}`}
-                  aria-label={stopLabel(stop.level, true, progress[stop.level.id])}
                 >
                   <LitNode level={stop.level} delay={fraction} reveal={reveal} />
-                  <span className="grid justify-items-center gap-1 rounded-xs px-1 transition-colors group-hover:bg-raised" aria-hidden="true">
+                  <span className="grid justify-items-center gap-1 rounded-xs px-1 transition-colors group-hover:bg-raised">
                     {body}
                   </span>
                 </Link>
               ) : (
-                <div className="grid justify-items-center gap-1 pb-1 text-center" aria-label={stopLabel(stop.level, false)} role="group">
+                <div className="grid justify-items-center gap-1 pb-1 text-center" aria-label={soonLabel(stop.level)} role="group">
                   <SoonNode />
                   <span className="grid justify-items-center gap-1 px-1" aria-hidden="true">
                     {body}
@@ -352,17 +361,18 @@ function ListStop({ level, open, best, last }: { level: Level; open: boolean; be
           {level.number === 1 ? <span className="text-accent-ink">start here</span> : TIER_LABEL[level.tier]}
           {!open && <span className="rounded-xs border border-line px-1 font-mono">soon</span>}
         </span>
+        <StopContext level={level} />
       </span>
       {best !== undefined && <ProgressStars right={best} className="mt-1" />}
     </>
   );
   const row = 'relative flex items-start gap-3 rounded-sm py-2 pr-2';
   return open ? (
-    <Link to={`/visualize/${level.id}`} aria-label={stopLabel(level, true, best)} className={`${row} transition-colors hover:bg-raised ${FOCUS_RING}`}>
+    <Link to={`/visualize/${level.id}`} className={`${row} transition-colors hover:bg-raised ${FOCUS_RING}`}>
       {inner}
     </Link>
   ) : (
-    <div className={row} role="group" aria-label={stopLabel(level, false)}>
+    <div className={row} role="group" aria-label={soonLabel(level)}>
       {inner}
     </div>
   );
