@@ -16,6 +16,7 @@ import type {
   Highlights,
   MatrixArrow,
   MatrixCell,
+  MatrixMark,
   MatrixSnapshot,
   Pointers,
   Strip,
@@ -25,6 +26,7 @@ const NO_STRIPS: readonly Strip[] = Object.freeze([]);
 const NO_STACK: readonly CallStackEntry[] = Object.freeze([]);
 const NO_POINTERS: Pointers = Object.freeze({});
 const NO_ARROWS: readonly MatrixArrow[] = Object.freeze([]);
+const NO_MARKS: readonly MatrixMark[] = Object.freeze([]);
 const NO_PATH: readonly MatrixCell[] = Object.freeze([]);
 
 export function cellRef(row: number, col: number): string {
@@ -68,6 +70,7 @@ export interface MatrixFrameInput {
   readonly highlights?: Highlights;
   readonly pointers?: Pointers;
   readonly arrows?: readonly MatrixArrow[];
+  readonly marks?: readonly MatrixMark[];
   readonly strips?: readonly Strip[];
   readonly phase?: string;
 }
@@ -210,7 +213,8 @@ export class MatrixScene {
   }
 
   /** The table as it stands, for a frame of its own or a pane of a split frame. */
-  snapshot(arrows: readonly MatrixArrow[] = NO_ARROWS, strips: readonly Strip[] = NO_STRIPS): MatrixSnapshot {
+  snapshot(arrows: readonly MatrixArrow[] = NO_ARROWS, strips: readonly Strip[] = NO_STRIPS, marks: readonly MatrixMark[] = NO_MARKS): MatrixSnapshot {
+    for (const mark of marks) this.index(mark.row, mark.col);
     for (const arrow of arrows) {
       this.index(arrow.from.row, arrow.from.col);
       this.index(arrow.to.row, arrow.to.col);
@@ -226,6 +230,7 @@ export class MatrixScene {
       colTitle: this.colTitle,
       arrows: arrows.length === 0 ? NO_ARROWS : Object.freeze([...arrows]),
       path: this.pathSnapshot(),
+      ...(marks.length === 0 ? {} : { marks: Object.freeze([...marks]) }),
       arrowsUnder: this.arrowsUnder,
       strips,
     };
@@ -238,7 +243,7 @@ export class MatrixScene {
 
   frame(input: MatrixFrameInput): Frame {
     return {
-      structure: this.snapshot(input.arrows, input.strips),
+      structure: this.snapshot(input.arrows, input.strips, input.marks),
       highlights: input.highlights ?? {},
       pointers: input.pointers ?? NO_POINTERS,
       callStack: this.callStack(),

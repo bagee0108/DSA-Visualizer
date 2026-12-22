@@ -122,6 +122,46 @@ describe('fenwick: one jump per bit', () => {
   });
 });
 
+describe('fenwick: a range query says which cells it adds and which it takes away', () => {
+  /** The tree cells one prefix walk reads, by the level's rule: clear the lowest 1 bit until 0. */
+  const walk = (i: number): number[] => (i === 0 ? [] : [i, ...walk(i - lowbit(i))]);
+
+  it('signs every cell it used, on the cell and on its chip, for every range of 13', () => {
+    const n = 13;
+    for (let from = 1; from <= n; from++) {
+      for (let to = from; to <= n; to++) {
+        const frames = solve(Array.from({ length: n }, (_, at) => at + 1), [{ kind: 'range', from, to }]);
+        const end = frames.find((frame) => frame.step === STEP.ret);
+        const view = matrixOf(end);
+        const where = `range ${from} ${to}`;
+        const [plus, minus] = [walk(to), walk(from - 1)];
+        const wanted = new Map<number, string>();
+        for (const i of plus) wanted.set(i, minus.includes(i) ? '±' : '+');
+        for (const i of minus) if (!plus.includes(i)) wanted.set(i, '−');
+        const marks = view.marks ?? [];
+        const onTree = marks.filter((mark) => mark.row < view.rows - 1).map((mark): [number, string] => [mark.col + 1, mark.text]);
+        expect(onTree.sort((a, b) => a[0] - b[0]), where).toEqual([...wanted].sort((a, b) => a[0] - b[0]));
+        // Under them, the elements left standing are exactly the range asked for.
+        const kept = marks.filter((mark) => mark.row === view.rows - 1 && mark.text === '+').map((mark) => mark.col + 1);
+        expect(kept.sort((a, b) => a - b), where).toEqual(Array.from({ length: to - from + 1 }, (_, at) => from + at));
+        const chips = (view.strips.find((strip) => strip.label === 'sum')?.items ?? []).map((item) => item.label);
+        expect(chips.map((chip) => chip.charAt(0)), where).toEqual([...plus.map(() => '+'), ...minus.map(() => '−')]);
+      }
+    }
+  });
+
+  it('says add on the way to r and take away on the way to l - 1', () => {
+    const steps = solve([3, 2, 5, 1, 4, 6, 2, 7], [{ kind: 'range', from: 4, to: 7 }]).filter((frame) => frame.step === STEP.prefixStep);
+    expect(steps.map((frame) => (/take away/.test(frame.explanation) ? '-' : /, add /.test(frame.explanation) ? '+' : '?')).join('')).toBe('+++--');
+  });
+
+  it('leaves a plain prefix sum and an update without signs', () => {
+    for (const frame of solve([1, 2, 3, 4], [{ kind: 'range', from: 2, to: 4 }, { kind: 'sum', to: 3 }, { kind: 'add', index: 1, delta: 2 }]).filter((_, at, all) => at > all.findIndex((frame) => frame.explanation.startsWith('sum 3')))) {
+      expect(matrixOf(frame).marks).toBeUndefined();
+    }
+  });
+});
+
 describe('fenwick: frames do not change after they are yielded', () => {
   it('shows only the ranges summed so far at each prefix step', () => {
     const frames = solve([3, 2, 5, 1, 4, 6, 2, 7], [{ kind: 'sum', to: 7 }]);

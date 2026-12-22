@@ -6,9 +6,9 @@
 
 import { parseNumberList } from '../../core/arrayInput';
 import { defineAlgorithm, type ParamMap, type ParseResult, type PresetSpec } from '../../core/define';
-import { cellRef, colRef, MatrixScene } from '../../core/matrixScene';
+import { cellRef, colRef, MatrixScene, parseMatrixRef } from '../../core/matrixScene';
 import { randomInt } from '../../core/random';
-import type { EntityId, MatrixArrow, Strip, StripItem } from '../../core/types';
+import type { EntityId, MatrixArrow, MatrixMark, Strip, StripItem } from '../../core/types';
 import { stepIds } from '../../core/steps';
 
 export const MAX_SIZE = 16;
@@ -271,7 +271,27 @@ export const fenwick = defineAlgorithm<FenwickInput>({
       });
     }
 
-    function* prefix(to: number, label: string): Generator<ReturnType<MatrixScene['frame']>, number, undefined> {
+    // What a range query did with each cell it used: added, taken away, or both, which cancels.
+    const signs = new Map<EntityId, '+' | '−' | '±'>();
+    const sign = (ref: EntityId, as: '+' | '−'): void => {
+      signs.set(ref, as === '−' && signs.has(ref) ? '±' : as);
+    };
+    const signed = (as: string): EntityId[] => [...signs].filter(([, held]) => held === as).map(([ref]) => ref);
+    const isTree = (ref: EntityId): boolean => parseMatrixRef(String(ref))?.kind === 'cell' && !String(ref).startsWith(`cell:${aRow}:`);
+    const marks = (): MatrixMark[] =>
+      [...signs].flatMap(([ref, text]) => {
+        const at = parseMatrixRef(String(ref));
+        return at?.kind === 'cell' ? [{ row: at.row, col: at.col, text }] : [];
+      });
+    /** The cells of a range query by what became of them; a cell added and taken away again counts as gone. */
+    const standing = (current?: EntityId): { sorted: EntityId[]; excluded: EntityId[]; visited: EntityId[] } => ({
+      sorted: signed('+').filter((ref) => isTree(ref) && ref !== current),
+      excluded: [...signed('−'), ...signed('±')].filter((ref) => ref !== current),
+      visited: signed('+').filter((ref) => !isTree(ref)),
+    });
+
+    /** Walks a prefix sum down. In a range query `as` says whether its cells are added or taken away. */
+    function* prefix(to: number, label: string, as: '+' | '−' | null): Generator<ReturnType<MatrixScene['frame']>, number, undefined> {
       let sum = 0;
       const taken: EntityId[] = [];
       const ranges: EntityId[] = [];
@@ -281,7 +301,9 @@ export const fenwick = defineAlgorithm<FenwickInput>({
         taken.push(tree(i));
         ranges.push(...covered(i));
         scene.walk(rowOf(i), col(i));
-        terms = [...terms, { id: `${label}:${i}`, label: `${span(i)} ${value}` }];
+        terms = [...terms, { id: `${label}:${i}`, label: `${as ?? ''}${span(i)} ${value}` }];
+        if (as !== null) for (const ref of [tree(i), ...covered(i)]) sign(ref, as);
+        const doing = as === '−' ? `take away ${value} (${sum} so far)` : `add ${value} (sum ${sum})`;
         const next = i - lowbit(i);
         if (next > 0) scene.bump(JUMPS);
         yield scene.frame({
@@ -289,11 +311,12 @@ export const fenwick = defineAlgorithm<FenwickInput>({
           phase: 'query',
           explanation:
             next > 0
-              ? `i = ${binary(i)}: tree[${i}] covers ${span(i)}, add ${value} (sum ${sum}). Clear the lowest 1 bit: ${binary(i)} - ${binary(lowbit(i))} = ${binary(next)}, so i = ${next}.`
-              : `i = ${binary(i)}: tree[${i}] covers ${span(i)}, add ${value}. Clearing its last 1 bit leaves 0, so the prefix sum of a[1..${to}] is ${sum}.`,
-          highlights: { comparing: [tree(i)], sorted: taken.slice(0, -1), visited: [...ranges] },
+              ? `i = ${binary(i)}: tree[${i}] covers ${span(i)}, ${doing}. Clear the lowest 1 bit: ${binary(i)} - ${binary(lowbit(i))} = ${binary(next)}, so i = ${next}.`
+              : `i = ${binary(i)}: tree[${i}] covers ${span(i)}, ${as === '−' ? 'take away' : 'add'} ${value}. Clearing its last 1 bit leaves 0, so the prefix sum of a[1..${to}] is ${sum}${as === '−' ? ', all of it taken away' : ''}.`,
+          highlights: { comparing: [tree(i)], ...(as === '−' ? standing(tree(i)) : { sorted: taken.slice(0, -1), visited: [...ranges] }) },
           pointers: { i: colRef(col(i)) },
           arrows: next > 0 ? [jump(i, next, `-${lowbit(i)}`)] : [],
+          marks: marks(),
           strips: strips(),
         });
       }
@@ -304,6 +327,7 @@ export const fenwick = defineAlgorithm<FenwickInput>({
     for (const op of ops) {
       pending = pending.slice(1);
       terms = [];
+      signs.clear();
       scene.clearPath();
 
       if (op.kind === 'add') {
@@ -351,11 +375,11 @@ export const fenwick = defineAlgorithm<FenwickInput>({
         pointers: { i: colRef(col(op.to)) },
         strips: strips(),
       });
-      const high = yield* prefix(op.to, 'hi');
+      const high = yield* prefix(op.to, 'hi', op.kind === 'range' ? '+' : null);
       let result = high;
       if (op.kind === 'range' && from > 1) {
         scene.clearPath();
-        const low = yield* prefix(from - 1, 'lo');
+        const low = yield* prefix(from - 1, 'lo', '−');
         result = high - low;
       }
       summary =
@@ -365,7 +389,8 @@ export const fenwick = defineAlgorithm<FenwickInput>({
       yield scene.frame({
         step: STEP.ret,
         phase: 'query',
-        explanation: summary,
+        explanation: from > 1 ? `${summary} Cells marked + were added and cells marked − taken away; ± is both, so it cancels.` : summary,
+        ...(op.kind === 'range' ? { highlights: standing(), marks: marks() } : {}),
         strips: strips(),
       });
     }

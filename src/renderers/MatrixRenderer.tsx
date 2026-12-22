@@ -229,9 +229,10 @@ interface MatrixPaneProps {
 }
 
 function MatrixPane({ view, stack, place, prefix, title, roles, pointers, ink, animate, paint }: MatrixPaneProps): ReactNode {
-  const { rows, cols, cells, rowHeaders, colHeaders, rowTitle, colTitle, arrows, path } = view;
+  const { rows, cols, cells, rowHeaders, colHeaders, rowTitle, colTitle, arrows, path, marks } = view;
   const tags = useMemo(() => pointerTags(pointers, prefix, rows, cols), [pointers, prefix, rows, cols]);
   const walked = useMemo(() => new Set(path.map((step) => step.row * cols + step.col)), [path, cols]);
+  const signs = useMemo(() => new Map((marks ?? []).map((mark) => [mark.row * cols + mark.col, mark.text])), [marks, cols]);
   const sourceTags = useMemo(() => {
     const out = new Map<number, { readonly text: string; readonly top: boolean }>();
     for (const arrow of arrows) {
@@ -316,6 +317,7 @@ function MatrixPane({ view, stack, place, prefix, title, roles, pointers, ink, a
         const tag = sourceTags.get(at);
         const tagSize = tag === undefined ? 0 : tagFont(tag.text, box);
         const tagged = tag !== undefined && tagSize >= MIN_TAG_FONT;
+        const sign = signs.get(at);
         return (
           <g key={at}>
             <rect
@@ -353,6 +355,18 @@ function MatrixPane({ view, stack, place, prefix, title, roles, pointers, ink, a
                 className="font-mono"
               >
                 {value}
+              </text>
+            )}
+            {sign !== undefined && (
+              <text
+                x={x + box * 0.08}
+                y={y + box * 0.3}
+                fontSize={Math.min(16, box * 0.36)}
+                fontWeight={700}
+                fill={ink[fillName]}
+                className="font-mono"
+              >
+                {sign}
               </text>
             )}
             {tagged && (

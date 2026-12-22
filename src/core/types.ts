@@ -149,6 +149,11 @@ export interface MatrixArrow {
   readonly label?: string;
 }
 
+/** A short sign in the corner of a cell, such as "+" for a cell a query adds, so a cell's part does not rest on its colour. */
+export interface MatrixMark extends MatrixCell {
+  readonly text: string;
+}
+
 /**
  * A table of numbers filled in over a run: a DP table. Its shape and headers
  * are fixed for the run. Highlights and pointers name places in it with
@@ -170,6 +175,8 @@ export interface MatrixSnapshot {
   readonly arrows: readonly MatrixArrow[];
   /** The traceback so far, in the order it was walked. */
   readonly path: readonly MatrixCell[];
+  /** Signs in cell corners, at most one per cell; left out when there are none. */
+  readonly marks?: readonly MatrixMark[];
   /**
    * Long jumps along the bottom row are drawn under it, in a band the layout
    * keeps free, rather than across the numbers they pass. Fixed for the run.
