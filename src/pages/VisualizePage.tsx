@@ -15,9 +15,9 @@ import { FrameAnnouncer } from '../components/FrameAnnouncer';
 import { InputPanel } from '../components/InputPanel';
 import { Player } from '../components/Player';
 import { PrecomputeBar } from '../components/PrecomputeBar';
-import { TierLabel } from '../components/level';
+import { ProgressStars, TierLabel } from '../components/level';
 import { GraphEditor } from '../components/GraphEditor';
-import { Button, ButtonLink, Chip, Kbd } from '../components/ui';
+import { Button, ButtonLink, Chip, chipClass, Kbd } from '../components/ui';
 import { editorDrawing, editorGraphFrom, editorParams, type EditorGraph } from '../core/graphEdit';
 import { parseEdgeList, POSITIONS_PARAM } from '../core/graphInput';
 import { levelFor, neighbour, type Level } from '../core/levels';
@@ -32,7 +32,9 @@ import { PlaybackProvider, usePlayback } from '../playback/PlaybackProvider';
 import { useChunkedBuild } from '../playback/useChunkedBuild';
 import { StripsPanel, stripsOf, StructureCanvas } from '../renderers';
 import { PanelLayout } from './PanelLayout';
-import { useRouter } from '../router/router';
+import { useBest } from '../progress/progress';
+import { hasQuiz } from '../quiz/load';
+import { Link, useRouter } from '../router/router';
 import { CATEGORY_LABEL } from '../catalog';
 
 /**
@@ -301,12 +303,29 @@ export interface LevelHeaderProps {
   /** What the page runs on, as the not-shareable note names it. */
   readonly what: string;
   readonly shareable: boolean;
+  /** Which of the level's two pages this is. */
+  readonly mode?: 'watch' | 'quiz';
 }
 
-/** A level page's header: prompt and name, level and tier, the blurb, and the neighbours and Copy link. */
-export function LevelHeader({ id, name, blurb, folder: fallback, what, shareable }: LevelHeaderProps): ReactNode {
+/** The level's two pages. A chip like every other one-of-many choice, but links, so Back returns to the run. */
+function ModeSwitch({ id, mode }: { id: string; mode: 'watch' | 'quiz' }): ReactNode {
+  return (
+    <nav aria-label="Level pages" className="flex items-center gap-0.5">
+      <Link to={`/visualize/${id}`} aria-current={mode === 'watch' ? 'page' : undefined} className={chipClass(mode === 'watch')}>
+        Watch
+      </Link>
+      <Link to={`/visualize/${id}/quiz`} aria-current={mode === 'quiz' ? 'page' : undefined} className={chipClass(mode === 'quiz')}>
+        Quiz
+      </Link>
+    </nav>
+  );
+}
+
+/** A level page's header: prompt and name, level, tier and stars, the blurb, Watch and Quiz, and the neighbours and Copy link. */
+export function LevelHeader({ id, name, blurb, folder: fallback, what, shareable, mode = 'watch' }: LevelHeaderProps): ReactNode {
   const [copied, setCopied] = useState(false);
   const level = levelFor(id);
+  const best = useBest(id);
   const folder = level?.lane ?? fallback;
 
   const copyLink = (): void => {
@@ -333,6 +352,12 @@ export function LevelHeader({ id, name, blurb, folder: fallback, what, shareable
           <span className="font-mono tabular-nums">lv {String(level.number).padStart(2, '0')}</span>
           <span className="h-3.5 w-px bg-line" aria-hidden="true" />
           <TierLabel tier={level.tier} />
+          {best !== undefined && (
+            <>
+              <span className="h-3.5 w-px bg-line" aria-hidden="true" />
+              <ProgressStars right={best} />
+            </>
+          )}
         </div>
       )}
 
@@ -347,8 +372,7 @@ export function LevelHeader({ id, name, blurb, folder: fallback, what, shareable
             custom {what} - not shareable
           </span>
         )}
-        {/* Reserved for the quiz mode switch once quizzes exist. Empty on purpose. */}
-        <div className="hidden w-32 lg:block" aria-hidden="true" />
+        {hasQuiz(id) && <ModeSwitch id={id} mode={mode} />}
         {level !== undefined && (
           <>
             <LevelStep level={neighbour(level, -1)} direction={-1} />

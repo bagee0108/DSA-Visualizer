@@ -9,6 +9,7 @@ import { usePageMeta } from './hooks/usePageMeta';
 import { AboutPage } from './pages/AboutPage';
 import { BrowsePage } from './pages/BrowsePage';
 import { HomePage } from './pages/HomePage';
+import { QuizPage } from './pages/QuizPage';
 import { RacePage } from './pages/RacePage';
 import { VisualizePage } from './pages/VisualizePage';
 import { Link, RouterProvider, useRouter } from './router/router';
@@ -29,6 +30,8 @@ function Routes(): ReactNode {
       return <AboutPage />;
     case 'visualize':
       return route.id === RACE_ID ? <RacePage /> : <VisualizePage algorithmId={route.id} />;
+    case 'quiz':
+      return <QuizPage levelId={route.id} />;
     case 'not-found':
       return <NotFound path={path} />;
   }
@@ -80,7 +83,7 @@ function Shell(): ReactNode {
         </Link>
         {/* A leaderboard link joins these once that page exists; never before. */}
         <nav aria-label="Main" className="flex items-center gap-1">
-          <NavLink to="/" current={route === 'home' || route === 'visualize'}>
+          <NavLink to="/" current={route === 'home' || route === 'visualize' || route === 'quiz'}>
             Path
           </NavLink>
           <NavLink to="/browse" current={route === 'browse'}>

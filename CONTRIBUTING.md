@@ -166,6 +166,27 @@ panel loads that file only when a reader picks one of them. Copy
   toolchains it finds; `npm run listings -- bfs dfs` runs only those. It is not
   part of `npm test`, which needs no compiler.
 
+## 6. Write the quiz
+
+Five questions per level in `src/algorithms/<family>/quizzes/<level id>.ts`,
+loaded when the quiz is opened. The format is `src/quiz/quiz.ts`; copy
+`arrays/quizzes/binary-search.ts`.
+
+- A **frame question** shows one frame of a real run and asks what follows. Its
+  answer is worked out from the frames, never typed, so it cannot drift from
+  the generator. Name the values it turns on in the prompt: the picture is
+  hidden from screen readers. Pick a frame that does not show the answer yet.
+- A **concept question** is written by hand, so someone has to review it. Keep
+  it consistent with the level's own complexity notes.
+- Give more than three wrong options when some may equal the answer; those are
+  dropped. `quizzes.test.ts` checks that exactly one option is right.
+
+A quiz has a page of its own, `/visualize/<id>/quiz`, and its own state: it does
+not touch the playback machine. Only a finished quiz is recorded, as the best
+number of right answers per level id, in `treewidth.progress.v1`
+(`src/progress/progress.ts`). Three right is one star, four two, five three.
+Nothing is locked by it, and stars are drawn only where there is a result.
+
 ---
 
 # Rules that keep this working

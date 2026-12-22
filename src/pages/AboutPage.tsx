@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 
+import { ClearProgress } from '../components/ClearProgress';
 import { SiteFooter } from '../components/SiteFooter';
 import { FOCUS_RING } from '../components/ui';
 import { usePageMeta } from '../hooks/usePageMeta';
@@ -41,11 +42,13 @@ export function AboutPage(): ReactNode {
 
         <Section id="about-privacy" title="Privacy">
           <p>
-            Treewidth sets no cookies. It stores three things in your browser, and nowhere else: your light or dark theme
-            choice, the panel sizes you set on a visualizer page (the reset layout control clears them), and the language you
-            chose for the code panel, unless it is JavaScript. It uses Vercel Web Analytics and Speed Insights to count page
-            views and measure load times, without cookies or ad tracking.
+            Treewidth sets no cookies. It stores four things in your browser, and nowhere else: your light or dark theme
+            choice, the panel sizes you set on a visualizer page (the reset layout control clears them), the language you
+            chose for the code panel, unless it is JavaScript, and your best result in each quiz, for the stars. It uses
+            Vercel Web Analytics and Speed Insights to count page views and measure load times, without cookies or ad
+            tracking.
           </p>
+          <ClearProgress />
         </Section>
 
         <Section id="about-licences" title="Licences">
