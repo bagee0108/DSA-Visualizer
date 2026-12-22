@@ -7,9 +7,12 @@ Against [ROADMAP.md](ROADMAP.md). Newest entry first under each heading.
 - **The brief of 2026-12-22 is finished** (Parts A to D, in ROADMAP.md).
   Part A is on dev; Part B on `feat/languages`, which starts from dev; Parts C
   and D on `feat/quizzes`, which starts from `feat/languages`. Nothing is
-  merged. main is untouched at `bd48036` and can fast-forward to dev.
-- **Next:** nothing is queued. The owner releases dev, reviews the 68 quiz
-  questions written by hand, and reads the two proposals.
+  merged.
+- **The second brief of 2026-12-22, nine fixes, is finished** on
+  `feat/quizzes`; see the first log entry. main is untouched at `bd48036` and
+  can fast-forward to dev, `feat/languages` or `feat/quizzes`.
+- **Next:** nothing is queued. The owner merges and releases, and reads the two
+  proposals (REDESIGN.md, ACCOUNTS.md).
 
 ## Done before this run
 
@@ -79,6 +82,52 @@ Against [ROADMAP.md](ROADMAP.md). Newest entry first under each heading.
 ## Log
 
 (One entry per item and per stop, newest first.)
+
+### 2026-12-22, second brief: nine fixes (done, feat/quizzes)
+
+All nine items are done, one commit each and two for item 3. Typecheck, suite
+and build passed after every one; the suite went from 1,132 to 1,140 tests.
+
+| Item | Commit | What |
+| --- | --- | --- |
+| 8 | `6d09784` | 30 s default test timeout; the one test file with its own dropped it. |
+| 1 | `8c89c2d` | The four line maps, and the line traces of those four levels. |
+| 2 | `d9db714` | The option reads "TypeScript"; its saved id is still `js`. |
+| 3 | `24822c2` | A*: h must be consistent, in the quiz, the notes and the last message. |
+| 3 | `3e0aec2` | Kahn's question names the plain queue; O(V^2 + E) here is explained. |
+| 4 | `1b95041` | Knapsack tells "nothing fits" from "what fits is worth 0". |
+| 5 | `c887ef1` | BST height counts levels in every message, as AVL and red-black do. |
+| 6 | `0602468` | Fenwick range queries sign each cell: +, −, or ± for both. |
+| 7 | `e629f11` | The ten complexity claims, text only. |
+| 9 | `f27507c` | Level links are named by their own text. |
+
+**What a reviewer should know**
+
+- Item 8 went first: a Tarjan test hit the 5 s limit here under load, and the
+  other items needed a suite that could be trusted.
+- **`8c89c2d`'s message miscounts.** It says 47 of the 49 recorded cases of the
+  four levels change and 2 stay. It is 46 and 3: two pointers' default, random
+  at 200 and sorted at 200. No other level's trace changed.
+- A*: one wrong option turned out to be right. "Larger the further a square is
+  from S" does guarantee a shortest path if distance is measured along paths.
+  The old answer, "never more than the true cost", took its place. On 32,529
+  random maps, paths that were not shortest: 0 with a consistent h, 561 with
+  the old answer, 2,245 and 1,125 with the other two wrong options.
+- Fenwick needed a small addition to tables: optional signs in cell corners
+  (`marks`). No other level uses it. No frames were added.
+- Item 7: LIS now reads O(n^2), the cost of the whole run, and its note says
+  the piles alone take O(n log n). Union-Find still reads O(log n) at worst,
+  which holds for its default; the note says "Naive" can take O(n).
+- The comments at the top of the listing files still say "the JavaScript is
+  in"; nobody using the site sees them.
+
+**Seen in Chromium:** the Fenwick range query and the language option at 1366
+in both themes and at 375; the home page at both widths and themes, with and
+without stars (34 name mismatches before, none after, axe clean, Tab and Enter
+work); the complexity panel of five changed levels at both widths; and the
+quizzes of A*, topological sort, knapsack, BST and Fenwick.
+
+This settles questions 1, 2, 3 and 5 below. Question 4, Vitest 5: not now.
 
 ### 2026-12-22: Part D, two proposals, and the end of the brief
 
