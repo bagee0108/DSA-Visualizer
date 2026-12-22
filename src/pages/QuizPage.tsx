@@ -61,15 +61,16 @@ function LevelQuiz({ level }: { level: Level }): ReactNode {
     };
   }, [level.id, attempt]);
 
+  const scroller = useRef<HTMLDivElement | null>(null);
   const again = useCallback(() => setAttempt((was) => was + 1), []);
 
   return (
     <div className="flex h-full min-h-0 flex-col">
       <LevelHeader id={level.id} name={level.name} blurb={getAlgorithm(level.id)?.meta.blurb ?? ''} folder={level.lane} what="input" shareable mode="quiz" />
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto max-w-3xl px-4 pt-5 pb-10 sm:px-6">
           {loaded.state === 'ready' ? (
-            <Questions key={attempt} level={level} questions={loaded.questions} onAgain={again} />
+            <Questions key={attempt} level={level} questions={loaded.questions} scroller={scroller} onAgain={again} />
           ) : (
             <div role="status" className="space-y-3 text-ui text-fg-dim">
               {loaded.state === 'loading' ? (
@@ -88,7 +89,7 @@ function LevelQuiz({ level }: { level: Level }): ReactNode {
   );
 }
 
-function Questions({ level, questions, onAgain }: { level: Level; questions: readonly AskedQuestion[]; onAgain: () => void }): ReactNode {
+function Questions({ level, questions, scroller, onAgain }: { level: Level; questions: readonly AskedQuestion[]; scroller: RefObject<HTMLElement | null>; onAgain: () => void }): ReactNode {
   const [at, setAt] = useState(0);
   /** What was picked for each question checked so far. */
   const [picks, setPicks] = useState<readonly number[]>([]);
@@ -101,7 +102,7 @@ function Questions({ level, questions, onAgain }: { level: Level; questions: rea
     if (next.length === questions.length) recordResult(level.id, countRight(questions, next));
   };
 
-  if (question === undefined) return <Result level={level} questions={questions} picks={picks} onAgain={onAgain} />;
+  if (question === undefined) return <Result level={level} questions={questions} picks={picks} scroller={scroller} onAgain={onAgain} />;
   return (
     <Question
       key={question.id}
@@ -110,6 +111,7 @@ function Questions({ level, questions, onAgain }: { level: Level; questions: rea
       total={questions.length}
       picked={picks[at]}
       focusOnShow={at > 0}
+      scroller={scroller}
       onCheck={check}
       onNext={() => setAt(at + 1)}
     />
@@ -120,12 +122,19 @@ function countRight(questions: readonly AskedQuestion[], picks: readonly number[
   return questions.filter((question, index) => picks[index] === question.correct).length;
 }
 
-/** Moves focus to a heading that has just replaced what was focused, so the keyboard and a screen reader carry on from there. */
-function useFocusOnShow(wanted: boolean): RefObject<HTMLHeadingElement | null> {
+/**
+ * Moves focus to a heading that has just replaced what was focused, so the
+ * keyboard and a screen reader carry on from there. The page starts from its
+ * top first: focus alone scrolls no further than the heading, which left the
+ * picture above it cut off on a phone.
+ */
+function useFocusOnShow(wanted: boolean, scroller: RefObject<HTMLElement | null>): RefObject<HTMLHeadingElement | null> {
   const heading = useRef<HTMLHeadingElement | null>(null);
   useEffect(() => {
-    if (wanted) heading.current?.focus();
-  }, [wanted]);
+    if (!wanted) return;
+    scroller.current?.scrollTo(0, 0);
+    heading.current?.focus();
+  }, [wanted, scroller]);
   return heading;
 }
 
@@ -136,13 +145,14 @@ interface QuestionProps {
   /** The option that was checked, or undefined while the question is open. */
   readonly picked: number | undefined;
   readonly focusOnShow: boolean;
+  readonly scroller: RefObject<HTMLElement | null>;
   readonly onCheck: (pick: number) => void;
   readonly onNext: () => void;
 }
 
-function Question({ question, number, total, picked, focusOnShow, onCheck, onNext }: QuestionProps): ReactNode {
+function Question({ question, number, total, picked, focusOnShow, scroller, onCheck, onNext }: QuestionProps): ReactNode {
   const [choice, setChoice] = useState<number | null>(null);
-  const heading = useFocusOnShow(focusOnShow);
+  const heading = useFocusOnShow(focusOnShow, scroller);
   const button = useRef<HTMLButtonElement | null>(null);
   const checked = picked !== undefined;
   const right = picked === question.correct;
@@ -234,8 +244,8 @@ function Option({ text, selected, mark, disabled, onSelect }: OptionProps): Reac
   );
 }
 
-function Result({ level, questions, picks, onAgain }: { level: Level; questions: readonly AskedQuestion[]; picks: readonly number[]; onAgain: () => void }): ReactNode {
-  const heading = useFocusOnShow(true);
+function Result({ level, questions, picks, scroller, onAgain }: { level: Level; questions: readonly AskedQuestion[]; picks: readonly number[]; scroller: RefObject<HTMLElement | null>; onAgain: () => void }): ReactNode {
+  const heading = useFocusOnShow(true, scroller);
   const best = useBest(level.id);
   const right = countRight(questions, picks);
   const stars = starsFor(right);
