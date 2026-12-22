@@ -138,10 +138,10 @@ export const lis = defineAlgorithm<readonly number[]>({
     structureKind: 'split',
     blurb: 'The O(n log n) patience-sorting version next to the O(n^2) table.',
     complexity: {
-      time: { best: 'O(n log n)', average: 'O(n log n)', worst: 'O(n log n)' },
+      time: { best: 'O(n^2)', average: 'O(n^2)', worst: 'O(n^2)' },
       space: 'O(n)',
       notes: [
-        'The table is O(n^2): every element looks back at every earlier one to find the longest run it can extend.',
+        'The figures are for this run, which fills both the table and the piles. The table is what makes it O(n^2): every element looks back at every earlier one to find the longest run it can extend. The piles alone take O(n log n).',
         'Patience sorting deals each element onto the leftmost pile whose top is not smaller. The tops stay sorted, so a binary search finds the pile in O(log n).',
         'An element lands on pile k exactly when the longest run ending at it has length k, so the number of piles is the answer. The tops themselves are usually not a valid subsequence.',
       ],

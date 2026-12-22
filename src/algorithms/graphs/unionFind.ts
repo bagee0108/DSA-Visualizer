@@ -118,7 +118,7 @@ export const unionFind = defineAlgorithm<UnionFindInput>({
       time: { best: 'O(1)', average: 'O(α(n))', worst: 'O(log n)' },
       space: 'O(n)',
       notes: [
-        'Union by rank keeps every tree at most log2(n) deep, so a find climbs at most log n parents even before compression.',
+        'Union by rank keeps every tree at most log2(n) deep, so a find climbs at most log n parents even before compression. The worst case of O(log n) holds only with it: with "Naive" chosen instead nothing keeps the trees low, and one find can take O(n).',
         'Path compression then rewires everything it climbed straight to the root, so repeated finds on the same tree flatten it: amortised over a sequence, each operation costs the inverse Ackermann function, effectively constant.',
         'The faint lines are the union requests in order; the heavy ones are the requests that actually merged two sets, and the arrows are the parent pointers, which is the structure itself.',
       ],

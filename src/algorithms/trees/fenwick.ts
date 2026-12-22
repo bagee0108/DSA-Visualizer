@@ -165,7 +165,7 @@ export const fenwick = defineAlgorithm<FenwickInput>({
       notes: [
         'tree[i] holds the sum of the lowbit(i) elements ending at i. Taking lowbit off i clears its lowest 1 bit, so a prefix sum takes one jump per 1 bit of i.',
         'An update adds lowbit instead, carrying i up to the next range that contains it; at most log n of them do.',
-        'No pointers and no extra nodes: the tree is the array itself, which is why it is the usual choice when you only need prefix sums.',
+        'No pointers and no nodes: the tree is one more array, as long as the first, which is why it is the usual choice when you only need prefix sums.',
       ],
     },
     code: CODE,

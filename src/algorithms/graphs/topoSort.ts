@@ -251,12 +251,13 @@ export const topologicalSort = defineAlgorithm<TopoInput>({
     structureKind: 'graph',
     blurb: "Kahn's in-degree peeling next to the DFS post-order variant.",
     complexity: {
-      time: { best: 'O(V + E)', average: 'O(V + E)', worst: 'O(V + E)' },
+      time: { best: 'O(V + E)', average: 'O(V^2 + E)', worst: 'O(V^2 + E)' },
       space: 'O(V)',
       notes: [
         'An order of the nodes in which every edge points forward: for each edge u -> v, u comes before v. One exists exactly when the graph has no directed cycle.',
         "Kahn's keeps a set of nodes nothing points into any more. Placing one removes its outgoing edges, which can free others. If the set empties before every node is placed, the rest wait on each other: a cycle.",
         'The DFS variant places a node when it finishes, at the front of the order: by then everything reachable from it is already placed after it. Meeting a node that is still on the stack means an edge back to an ancestor, which closes a cycle.',
+        "The figures are for Kahn's as it runs here: it scans the ready nodes for the smallest id, and there can be close to V of them each time, so a wide graph costs O(V^2 + E). A plain queue would make it O(V + E), a heap O((V + E) log V). The DFS variant visits each node and follows each edge once, O(V + E).",
         'A graph usually has many valid orders. Taking the smallest ready id, and scanning neighbours by id, picks one and makes every run reproducible.',
       ],
     },

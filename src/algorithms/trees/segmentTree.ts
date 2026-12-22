@@ -166,11 +166,11 @@ export const segmentTree = defineAlgorithm<SegmentInput>({
     structureKind: 'tree',
     blurb: 'Build, point update and range query with the recursion animated.',
     complexity: {
-      time: { best: 'O(log n)', average: 'O(log n)', worst: 'O(log n)' },
+      time: { best: 'O(1)', average: 'O(log n)', worst: 'O(log n)' },
       space: 'O(n)',
       notes: [
         'Build is O(n): every node is computed once, from its two children.',
-        'A query visits at most four nodes per level: on each level only the two nodes holding the query\'s ends can be partial, so the work is O(log n) however wide the range.',
+        'A query visits at most four nodes per level: on each level only the two nodes holding the query\'s ends can be partial, so the work is O(log n) however wide the range. The best case is the whole array: the root alone answers it, O(1).',
         'An update changes one leaf and the log n ranges above it, nothing else. Swap + for min, max or gcd and the shape stays the same.',
       ],
     },

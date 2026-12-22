@@ -185,10 +185,11 @@ export const heapsort = defineAlgorithm<HeapsortInput>({
     structureKind: 'array',
     blurb: 'Build a max-heap in place, then pop the root n times.',
     complexity: {
-      time: { best: 'O(n log n)', average: 'O(n log n)', worst: 'O(n log n)' },
+      time: { best: 'O(n)', average: 'O(n log n)', worst: 'O(n log n)' },
       space: 'O(1)',
       notes: [
         'The only O(n log n) worst case here that is also in place.',
+        'The best case is all values equal: nothing ever sifts down, so it is O(n). With distinct values even the best case is O(n log n).',
         'Floyd build is O(n): most nodes are near the leaves and sift down barely at all.',
         'Unstable, and its scattered memory access makes it lose to quicksort in practice.',
       ],

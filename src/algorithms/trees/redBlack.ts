@@ -285,10 +285,11 @@ export const redBlack = defineAlgorithm<RedBlackInput>({
     structureKind: 'tree',
     blurb: 'Recolour and rotate to keep every root-to-leaf path within 2x.',
     complexity: {
-      time: { best: 'O(log n)', average: 'O(log n)', worst: 'O(log n)' },
+      time: { best: 'O(1)', average: 'O(log n)', worst: 'O(log n)' },
       space: 'O(n)',
       notes: [
         'Invariants: the root is black, no red node has a red child, and every root-to-null path has the same number of black nodes. Together they bound the height at 2 log2(n+1).',
+        'The best case is inserting the key that is already at the root: it is found at once and nothing changes, O(1). A new key always walks down to an empty place, O(log n).',
         'Insert does at most two rotations. Case 1 does none, which is why it can repeat up the tree.',
         'Looser than AVL (taller trees) but cheaper to maintain, which is why std::map and Java TreeMap use it.',
         'Deletion is not implemented here; its six cases deserve their own screen.',

@@ -313,10 +313,10 @@ export const bst = defineAlgorithm<BstInput>({
     structureKind: 'tree',
     blurb: 'The unbalanced baseline, including the two-child delete case.',
     complexity: {
-      time: { best: 'O(log n)', average: 'O(log n)', worst: 'O(n)' },
+      time: { best: 'O(1)', average: 'O(log n)', worst: 'O(n)' },
       space: 'O(n)',
       notes: [
-        'Every operation costs the depth of the node it touches, so a sorted insertion order degrades the tree to a linked list. Try the "Sorted" preset.',
+        'Every operation costs the depth of the node it touches. The best case is a key at the root, O(1). A sorted insertion order degrades the tree to a linked list, O(n). Try the "Sorted" preset.',
         'Two-child delete never moves the target node: it copies the successor key down and splices the successor out.',
         'Nodes are placed at their in-order rank, which is why the tree always reads sorted left to right.',
       ],

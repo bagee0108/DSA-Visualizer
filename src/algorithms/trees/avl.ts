@@ -472,10 +472,10 @@ export const avl = defineAlgorithm<AvlInput>({
     structureKind: 'tree',
     blurb: 'Height-balanced BST with animated LL / LR / RL / RR rotations.',
     complexity: {
-      time: { best: 'O(log n)', average: 'O(log n)', worst: 'O(log n)' },
+      time: { best: 'O(1)', average: 'O(log n)', worst: 'O(log n)' },
       space: 'O(n)',
       notes: [
-        'Height is at most 1.44 log2(n), so every operation is O(log n) even on adversarial input. Try the "Sorted" preset: where a BST degenerates, this stays a tree.',
+        'Height is at most 1.44 log2(n), so every operation is O(log n) even on adversarial input. Try the "Sorted" preset: where a BST degenerates, this stays a tree. The best case is inserting the key that is already at the root, which changes nothing, O(1).',
         'Insert needs at most one rotation (single or double). Delete can need one at every level on the way up.',
         'A rotation never moves a node sideways in this layout, because in-order is exactly what a rotation preserves.',
       ],

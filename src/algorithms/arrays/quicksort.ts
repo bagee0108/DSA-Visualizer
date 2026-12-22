@@ -348,7 +348,7 @@ export const quicksort = defineAlgorithm<QuicksortInput>({
       time: { best: 'O(n log n)', average: 'O(n log n)', worst: 'O(n^2)' },
       space: 'O(log n), or O(n) worst',
       notes: [
-        'Worst case is a sorted array with a first/last pivot: every partition peels off one element.',
+        'The worst case is any input where every partition peels off one element. A sorted array with a first or last pivot does that, and so does an array of equal values with any pivot, because values equal to the pivot all go to its right.',
         'Space is the recursion stack; the partition itself is in place. The stack is O(log n) deep when the splits are balanced, but this version recurses on both sides, so on the quadratic inputs it is O(n) deep.',
         'Run the Sorted preset with the last-element pivot to watch the quadratic blow-up.',
       ],

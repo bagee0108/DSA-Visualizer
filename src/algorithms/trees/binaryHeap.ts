@@ -376,7 +376,7 @@ export const binaryHeap = defineAlgorithm<HeapInput>({
       space: 'O(n)',
       notes: [
         'The tree is the array: node i has children 2i+1 and 2i+2 and parent (i-1)>>1. No pointers exist.',
-        'heapify is O(n), not O(n log n): half the nodes are leaves and sift zero levels, a quarter sift one, and the series sums to 2n.',
+        'heapify is O(n), not O(n log n): half the nodes are leaves and sift zero levels, a quarter sift at most one, and so on. All the levels sifted add up to less than n, at two comparisons each to less than 2n.',
         'push and pop are O(log n) because the tree is complete, so its height is exactly floor(log2 n).',
       ],
     },
