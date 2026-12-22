@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { RegisteredAlgorithm } from '../core/define';
+import { LANGUAGES } from '../listings/listing';
+import { LISTED_LEVELS, loadListings } from '../listings/load';
 import { listAlgorithms } from './index';
 import { CODE_LINES, codeLineCases, lineTrace } from './codeLines.golden';
 
@@ -12,6 +14,8 @@ interface Summary {
   readonly traces: ReadonlyMap<string, string>;
   /** "case: step" for every step a frame or call names that the map does not have. */
   readonly unknown: readonly string[];
+  /** Every step a frame or call names, over all cases. */
+  readonly emitted: ReadonlySet<string>;
 }
 
 const summaries = new Map<string, Summary>();
@@ -23,6 +27,7 @@ function summary(algorithm: RegisteredAlgorithm): Summary {
   const known = (step: string): boolean => Object.hasOwn(algorithm.meta.stepLines, step);
   const traces = new Map<string, string>();
   const unknown = new Set<string>();
+  const emitted = new Set<string>();
   for (const c of codeLineCases(algorithm)) {
     const built = algorithm.build(c.params);
     if (!built.ok) {
@@ -31,7 +36,9 @@ function summary(algorithm: RegisteredAlgorithm): Summary {
     }
     for (const frame of built.frames) {
       for (const step of [frame.step, ...frame.callStack.map((entry) => entry.step ?? null)]) {
-        if (step !== null && !known(step)) unknown.add(`${c.name}: ${step}`);
+        if (step === null) continue;
+        emitted.add(step);
+        if (!known(step)) unknown.add(`${c.name}: ${step}`);
       }
     }
     traces.set(
@@ -43,7 +50,7 @@ function summary(algorithm: RegisteredAlgorithm): Summary {
       ),
     );
   }
-  const result = { traces, unknown: [...unknown] };
+  const result = { traces, unknown: [...unknown], emitted };
   summaries.set(algorithm.meta.id, result);
   return result;
 }
@@ -64,6 +71,19 @@ describe('code lines', () => {
       expect([...traces.keys()]).toEqual(Object.keys(recorded));
       const changed = [...traces].filter(([name, trace]) => trace !== recorded[name]).map(([name]) => name);
       expect(changed).toEqual([]);
+    });
+
+    it.runIf(LISTED_LEVELS.includes(algorithm.meta.id))(`${algorithm.meta.id}: every step a frame or call names is on a real line of every other language's listing`, async () => {
+      const listings = await loadListings(algorithm.meta.id);
+      const { emitted } = summary(algorithm);
+      expect(emitted.size).toBeGreaterThan(0);
+      for (const { id: language } of LANGUAGES) {
+        const own = language === 'js' ? undefined : listings[language];
+        if (own === undefined) continue;
+        const count = own.code.split('\n').length;
+        const off = [...emitted].filter((step) => !((own.stepLines[step] ?? 0) >= 1 && (own.stepLines[step] ?? 0) <= count));
+        expect(off, language).toEqual([]);
+      }
     });
   }
 });

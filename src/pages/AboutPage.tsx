@@ -41,9 +41,10 @@ export function AboutPage(): ReactNode {
 
         <Section id="about-privacy" title="Privacy">
           <p>
-            Treewidth sets no cookies. It stores two things in your browser, and nowhere else: your light or dark theme
-            choice, and the panel sizes you set on a visualizer page (the reset layout control clears them). It uses Vercel Web
-            Analytics and Speed Insights to count page views and measure load times, without cookies or ad tracking.
+            Treewidth sets no cookies. It stores three things in your browser, and nowhere else: your light or dark theme
+            choice, the panel sizes you set on a visualizer page (the reset layout control clears them), and the language you
+            chose for the code panel, unless it is JavaScript. It uses Vercel Web Analytics and Speed Insights to count page
+            views and measure load times, without cookies or ad tracking.
           </p>
         </Section>
 

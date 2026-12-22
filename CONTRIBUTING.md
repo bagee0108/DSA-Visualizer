@@ -146,6 +146,26 @@ structure kind: `expectFrameHygiene` on each run, `expectDeterministic` and
 model to copy; `backtracking/sudoku.test.ts` shows the same pattern on a
 board, with a frameless reference search.
 
+## 5. Add the other languages' listings
+
+The code panel offers Java, Python and C++ beside the JavaScript. They live in
+`src/algorithms/<family>/listings/<level id>.ts`, one file per level, and the
+panel loads that file only when a reader picks one of them. Copy
+`arrays/listings/binary-search.ts`:
+
+- `listing(source, anchors)` takes the code and, for each step id, the text on
+  its line (`mid: 'int mid ='`), or `[text, n]` for the nth line with it. Text
+  that is missing or not unique throws, so an edit cannot shift the map
+  unnoticed. Map exactly the ids the JS `stepLines` has.
+- Same algorithm and same order of steps as the JS listing, written the way that
+  language is written. The generator does not change for a listing: if one would
+  need a step id of its own, leave that language out and say why in `skipped`.
+- `<level id>.run.ts` beside it wraps each listing in a whole program and says
+  what every program must print, worked out by something other than a listing.
+  `npm run listings` compiles and runs them all, the JS one too, with the
+  toolchains it finds; `npm run listings -- bfs dfs` runs only those. It is not
+  part of `npm test`, which needs no compiler.
+
 ---
 
 # Rules that keep this working
@@ -176,8 +196,8 @@ via `makeRng(seed)`, so a URL always reproduces the same run.
 
 A frame names the step it stands at (`step: STEP.swap`), not a line number;
 `meta.stepLines` says which line of `code` each step is, and the code panel
-looks it up. This keeps frames independent of any one listing, so another
-language's code can map the same steps to its own lines. `null` means no line.
+looks it up. This keeps frames independent of any one listing: the Java, Python
+and C++ listings map the same steps to their own lines. `null` means no line.
 
 The `code` string in `meta` is what the user reads. If a frame's step maps to
 line 14, line 14 must be the line that just executed. When the visualization

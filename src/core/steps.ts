@@ -1,7 +1,7 @@
 /**
  * Step ids. A frame names the point of the algorithm it stands at ("shift",
  * "relax"), not a line of one listing; each language's code panel maps the
- * name to a line of its own code. Only the JS listing exists so far.
+ * name to a line of its own code (see src/listings/listing.ts).
  */
 
 export type StepId = string;

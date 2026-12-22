@@ -23,6 +23,9 @@ import { parseEdgeList, POSITIONS_PARAM } from '../core/graphInput';
 import { levelFor, neighbour, type Level } from '../core/levels';
 import { getAlgorithm } from '../core/registry';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { readLanguage, saveLanguage } from '../listings/language';
+import type { Language } from '../listings/listing';
+import { useListing } from '../listings/useListing';
 import type { ParamMap, RegisteredAlgorithm } from '../core/define';
 import { ZERO_COUNTERS } from '../core/types';
 import { PlaybackProvider, usePlayback } from '../playback/PlaybackProvider';
@@ -424,9 +427,22 @@ function Commentary({ editing }: { editing: boolean }): ReactNode {
 
 function SourceView({ algorithm }: { algorithm: RegisteredAlgorithm }): ReactNode {
   const { frame } = usePlayback();
+  const [chosen, setChosen] = useState<Language>(readLanguage);
+  const shown = useListing(algorithm, chosen);
+  const choose = useCallback((language: Language) => {
+    setChosen(language);
+    saveLanguage(language);
+  }, []);
   return (
     <div className="flex max-h-[40vh] min-h-56 flex-col">
-      <CodePanel lines={algorithm.codeLines} activeLine={algorithm.lineOf(frame?.step ?? null)} />
+      <CodePanel
+        lines={shown.lines}
+        activeLine={shown.lineOf(frame?.step ?? null)}
+        language={shown.language}
+        chosen={chosen}
+        onChoose={choose}
+        note={shown.note}
+      />
     </div>
   );
 }

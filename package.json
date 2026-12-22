@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "listings": "node scripts/run-listings.mjs",
     "licenses": "node scripts/third-party-licenses.mjs",
     "og": "node scripts/og-image.mjs",
     "favicons": "node scripts/favicons.mjs"

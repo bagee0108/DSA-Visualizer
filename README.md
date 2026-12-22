@@ -41,6 +41,7 @@ npm test           # vitest, algorithm generators only
 npm run test:watch
 npm run build      # typecheck + production bundle into dist/
 npm run preview    # serve the production build locally
+npm run listings   # compile and run the code panel's Java, Python and C++ (needs their toolchains)
 ```
 
 ## Screenshots
