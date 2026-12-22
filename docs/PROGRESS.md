@@ -4,11 +4,12 @@ Against [ROADMAP.md](ROADMAP.md). Newest entry first under each heading.
 
 ## Where things stand
 
-- **Running the brief of 2026-12-22** (Parts A to D, in ROADMAP.md),
-  unattended. Part A goes to dev; Part B to `feat/languages`; Parts C and D
-  to `feat/quizzes`. main is untouched: production is the owner's call.
-- **Resume:** the newest log entry below says which item was finished last;
-  the next one in ROADMAP's brief is next.
+- **The brief of 2026-12-22 is finished** (Parts A to D, in ROADMAP.md).
+  Part A is on dev; Part B on `feat/languages`, which starts from dev; Parts C
+  and D on `feat/quizzes`, which starts from `feat/languages`. Nothing is
+  merged. main is untouched at `bd48036` and can fast-forward to dev.
+- **Next:** nothing is queued. The owner releases dev, reviews the 68 quiz
+  questions written by hand, and reads the two proposals.
 
 ## Done before this run
 
@@ -78,6 +79,27 @@ Against [ROADMAP.md](ROADMAP.md). Newest entry first under each heading.
 ## Log
 
 (One entry per item and per stop, newest first.)
+
+### 2026-12-22: Part D, two proposals, and the end of the brief
+
+`340201c` docs/REDESIGN.md and `07c6fae` docs/ACCOUNTS.md. Text only; no code,
+no account opened anywhere. Each ends with what the owner has to decide.
+Suggested: draw directions A and B first, at 375 px on Dijkstra; for accounts,
+Vercel Functions with Neon, and first ask whether saving progress to a file
+would be enough.
+
+**Questions for the owner, from all four parts**
+
+1. Four JavaScript line maps point one line too low (merge sort from
+   `enterMerge`, Kadane `testBest`, `updateBest` and `ret`, sliding window
+   `record` and `ret`, two pointers `notFound`). They were so before this
+   brief. Fix them? That changes line traces the brief said must not change.
+2. The "JavaScript" listings contain TypeScript types. Rename the tab, or strip
+   the types?
+3. Knapsack says "Nothing fits" when items fit but are worth 0. Reword it?
+4. Vitest 5 would clear the 3 remaining alerts, which are in tools used only
+   for development. Upgrade?
+5. The two notes under Part C, on BST height and the Fenwick strip.
 
 ### 2026-12-22: Part C, quizzes and stars (feat/quizzes)
 
