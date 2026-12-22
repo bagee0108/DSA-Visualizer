@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import '../algorithms';
 import { isOpen, LEVELS } from '../core/levels';
 import { makeRng } from '../core/random';
-import { loadQuiz, QUIZ_LEVELS } from './load';
+import { hasQuiz, loadQuiz, QUIZ_LEVELS } from './load';
 import { askQuiz, OPTIONS_PER_QUESTION, QUESTIONS_PER_QUIZ, sameOption, type AskedQuestion, type QuizSpec } from './quiz';
 
 const LONGEST_RUN = 3000;
@@ -14,6 +14,11 @@ describe('quizzes', () => {
   it('belong to levels', () => {
     const levels = LEVELS.filter(isOpen).map((level) => level.id);
     expect(QUIZ_LEVELS.filter((id) => !levels.includes(id))).toEqual([]);
+  });
+
+  it('exist for every open level, so that every star on the path can be earned', () => {
+    const levels = LEVELS.filter(isOpen).map((level) => level.id);
+    expect(levels.filter((id) => !hasQuiz(id))).toEqual([]);
   });
 });
 
