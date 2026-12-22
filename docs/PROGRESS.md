@@ -4,16 +4,11 @@ Against [ROADMAP.md](ROADMAP.md). Newest entry first under each heading.
 
 ## Where things stand
 
-- **Branch:** dev. main is untouched by this run; production is the owner's
-  call.
-- **STOPPED at the end of the brief of 2026-10-20** (after the item 9 stop),
-  as the brief says: after item 10, stop and write a full summary. All five
-  parts are done: the hotfix, ruling 1, ruling 3, 9b and 10. The summary is
-  the "STOP after item 10" entry below. dev is pushed; main and Vercel are
-  untouched.
-- **Resume:** nothing is queued. The next work needs a new brief (ROADMAP's
-  "Not yet" list: the Figma redesign, other languages' code, quizzes,
-  accounts).
+- **Running the brief of 2026-12-22** (Parts A to D, in ROADMAP.md),
+  unattended. Part A goes to dev; Part B to `feat/languages`; Parts C and D
+  to `feat/quizzes`. main is untouched: production is the owner's call.
+- **Resume:** the newest log entry below says which item was finished last;
+  the next one in ROADMAP's brief is next.
 
 ## Done before this run
 
@@ -83,6 +78,21 @@ Against [ROADMAP.md](ROADMAP.md). Newest entry first under each heading.
 ## Log
 
 (One entry per item and per stop, newest first.)
+
+### 2026-12-22 brief, A1 and A2 (done)
+
+- **A1, flaky test.** `codeLines.test.ts` gets a 30 s timeout, for that file
+  only. Same 491 cases, same assertions. Setting it to 500 ms makes 10 tests
+  time out, so the setting does reach them.
+- **A2, Space on a focused button.** Fixed on level pages and in race mode,
+  which had its own copy of the handler and the same bug. The rule is
+  `usesSpace()` in `src/playback/keys.ts`. Checked in Chromium before and
+  after on quicksort and race mode: Step forward, the theme toggle and Copy
+  link now act and playback stays stopped; Space on the page or a link still
+  plays, arrows on a focused button still step.
+- **A2, a side effect to know about:** a button clicked with the mouse keeps
+  the focus, so Space straight after clicking "Step forward" steps again
+  rather than playing. That is what the brief asks for.
 
 ### STOP after item 10 (end of the brief)
 
