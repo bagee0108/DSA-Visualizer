@@ -340,9 +340,17 @@ export function graphPresets(options: GraphPresetOptions): readonly PresetSpec[]
         const edges: EdgeListEdge[] = [];
         for (let i = 0; i < size; i++) edges.push({ from: i, to: (i + 1) % size, ...weightOf(rng, weighted) });
         const chords = shuffle(Array.from({ length: size }, (_, i) => i), rng).slice(0, Math.max(1, Math.floor(size / 5)));
+        // With an even size a chord can be drawn from both ends. The first one stands; the second still draws its
+        // weight, so the stream, and with it the graph a seed builds, is what it was when the parser dropped it.
+        const joined = new Set(edges.map((edge) => `${Math.min(edge.from, edge.to)}-${Math.max(edge.from, edge.to)}`));
         for (const i of chords) {
           const j = (i + Math.floor(size / 2)) % size;
-          if (i !== j) edges.push({ from: Math.min(i, j), to: Math.max(i, j), ...weightOf(rng, weighted) });
+          if (i === j) continue;
+          const chord = { from: Math.min(i, j), to: Math.max(i, j), ...weightOf(rng, weighted) };
+          const key = `${chord.from}-${chord.to}`;
+          if (joined.has(key)) continue;
+          joined.add(key);
+          edges.push(chord);
         }
         return finish(edges, size, rng, 'ring');
       },
