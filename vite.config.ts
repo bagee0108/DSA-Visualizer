@@ -83,6 +83,8 @@ export default defineConfig(({ mode }) => {
       // The clearance sweeps and every-preset tests are CPU-bound. With a worker per core they starve each
       // other and a 1.4 s test runs past the 5 s default; four workers finish the suite sooner, and in time.
       maxWorkers: 4,
+      // On a 2-core machine even so: the tests that build every preset at every size took more than 5 s there.
+      testTimeout: 30_000,
     },
   };
 });
