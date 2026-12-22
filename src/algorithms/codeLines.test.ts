@@ -1,7 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { RegisteredAlgorithm } from '../core/define';
 import { listAlgorithms } from './index';
 import { CODE_LINES, codeLineCases, lineTrace } from './codeLines.golden';
+
+// The first test of a level builds all its cases, about 2 s for quicksort here and past the 5 s default on a
+// 2-core machine. Only this file gets longer; the cases and assertions are what they were.
+vi.setConfig({ testTimeout: 30_000 });
 
 interface Summary {
   /** Case name to its trace, with each step mapped through the JS listing's map. */
