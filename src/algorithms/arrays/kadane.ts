@@ -45,9 +45,9 @@ const LINE = {
   extend: 10,
   restart: 12,
   moveStart: 13,
-  testBest: 17,
-  updateBest: 18,
-  ret: 24,
+  testBest: 16,
+  updateBest: 17,
+  ret: 23,
 } as const;
 const STEP = stepIds(LINE);
 

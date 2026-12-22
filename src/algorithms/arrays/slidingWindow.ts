@@ -40,8 +40,8 @@ const LINE = {
   checkHeavy: 9,
   shrink: 10,
   advanceLeft: 11,
-  record: 15,
-  ret: 18,
+  record: 14,
+  ret: 17,
 } as const;
 const STEP = stepIds(LINE);
 

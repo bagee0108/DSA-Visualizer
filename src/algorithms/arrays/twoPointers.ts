@@ -39,7 +39,7 @@ const LINE = {
   checkEqual: 8,
   advanceL: 9,
   retreatR: 10,
-  notFound: 12,
+  notFound: 13,
 } as const;
 const STEP = stepIds(LINE);
 
