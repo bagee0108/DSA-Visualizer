@@ -17,6 +17,7 @@ import {
 
 import type { Frame } from '../core/types';
 import { frameDwellMs } from './dwell';
+import { isEditableTarget, usesSpace } from './keys';
 import { phaseEndIndex } from './phaseJump';
 import { INITIAL_STATE, step, withProgress, type Mode, type ModeEvent } from './mode';
 
@@ -59,12 +60,6 @@ const PlaybackContext = createContext<PlaybackValue | null>(null);
 
 function clamp(value: number, low: number, high: number): number {
   return value < low ? low : value > high ? high : value;
-}
-
-function isEditableTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  const tag = target.tagName;
-  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
 }
 
 export interface PlaybackProviderProps {
@@ -241,6 +236,8 @@ export function PlaybackProvider({
       switch (event.key) {
         case ' ':
         case 'Spacebar':
+          // On a focused button Space presses the button.
+          if (usesSpace(event.target)) return;
           event.preventDefault();
           toggle();
           break;

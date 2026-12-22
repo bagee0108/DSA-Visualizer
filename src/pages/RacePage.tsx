@@ -11,6 +11,7 @@ import type { ParamMap, RegisteredAlgorithm } from '../core/define';
 import { makeRng, randomSeed } from '../core/random';
 import type { Frame } from '../core/types';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { isEditableTarget, usesSpace } from '../playback/keys';
 import { MAX_SPEED, MIN_SPEED } from '../playback/PlaybackProvider';
 import { useChunkedBuild } from '../playback/useChunkedBuild';
 import {
@@ -40,12 +41,6 @@ import { LevelHeader, paramsToSearch, searchToParams } from './VisualizePage';
 const SPEED_MARKS = [0.25, 0.5, 1, 2, 4, 8, 16] as const;
 const FIELD_CLASS =
   'rounded-sm border border-edge bg-ground px-2 py-1 font-mono text-meta text-fg outline-none placeholder:text-fg-mute focus:border-focus';
-
-function isEditableTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  const tag = target.tagName;
-  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
-}
 
 export function RacePage(): ReactNode {
   usePageMeta('Race mode - Treewidth');
@@ -251,6 +246,8 @@ function Race({ left, right, values }: { left: RegisteredAlgorithm; right: Regis
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented || isEditableTarget(event.target)) return;
+      // On a focused button Space presses the button.
+      if (event.key === ' ' && usesSpace(event.target)) return;
       const actions: Record<string, () => void> = {
         ' ': () => (playing ? pause() : play()),
         ArrowRight: stepForward,

@@ -71,7 +71,8 @@ npm run preview    # serve the production build locally
 | `Home` / `End` | first / last frame |
 | `R` | reset to the first frame |
 
-Shortcuts are ignored while a text field has focus.
+Shortcuts are ignored while a text field has focus, and `space` on a focused
+button presses that button.
 
 ## Pacing
 
