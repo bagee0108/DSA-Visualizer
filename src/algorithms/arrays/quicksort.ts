@@ -346,10 +346,10 @@ export const quicksort = defineAlgorithm<QuicksortInput>({
     blurb: 'Lomuto partition around a pivot, then recurse into both halves.',
     complexity: {
       time: { best: 'O(n log n)', average: 'O(n log n)', worst: 'O(n^2)' },
-      space: 'O(log n)',
+      space: 'O(log n), or O(n) worst',
       notes: [
         'Worst case is a sorted array with a first/last pivot: every partition peels off one element.',
-        'Space is the recursion stack; the partition itself is in place.',
+        'Space is the recursion stack; the partition itself is in place. The stack is O(log n) deep when the splits are balanced, but this version recurses on both sides, so on the quadratic inputs it is O(n) deep.',
         'Run the Sorted preset with the last-element pivot to watch the quadratic blow-up.',
       ],
     },

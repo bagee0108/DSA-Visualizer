@@ -252,7 +252,7 @@ export const mergesort = defineAlgorithm<MergesortInput>({
       time: { best: 'O(n log n)', average: 'O(n log n)', worst: 'O(n log n)' },
       space: 'O(n)',
       notes: [
-        'The only O(n log n) guarantee in this phase: no input shape degrades it.',
+        'O(n log n) on every input: no order of the values degrades it. Heapsort has the same guarantee, but is not stable.',
         'Space is the auxiliary buffer, which is why it loses to quicksort in practice despite the better worst case.',
         'Stable, because a tie in the merge always takes from the left run.',
       ],

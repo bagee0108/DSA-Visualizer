@@ -80,7 +80,7 @@ export const binarySearch = defineAlgorithm<BinarySearchInput>({
       time: { best: 'O(1)', average: 'O(log n)', worst: 'O(log n)' },
       space: 'O(1)',
       notes: [
-        'A miss costs the same as a hit: floor(log2 n) + 1 iterations either way.',
+        'A hit can stop early, at best on the first probe. A miss always runs until the window is empty: floor(log2 n) + 1 probes, or one fewer.',
         'mid = lo + ((hi - lo) >> 1) instead of (lo + hi) >> 1 avoids overflow on large bounds.',
         'The lower-bound variant (first index not less than target) is the one you actually want most of the time.',
       ],
