@@ -155,6 +155,27 @@ describe('astar: the path', () => {
     }
   });
 
+  it('lowers h by no more than a step costs, except Manhattan on a diagonal, so never reopening a square is safe', () => {
+    const map = mapOf(astar.defaults);
+    const drops = (heuristic: Heuristic, diagonal: boolean): number => {
+      const h = heuristicOf(heuristic);
+      let most = Number.NEGATIVE_INFINITY;
+      for (let at = 0; at < map.rows * map.cols; at++) {
+        const from = { row: Math.floor(at / map.cols), col: at % map.cols };
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            const to = { row: from.row + dr, col: from.col + dc };
+            const cost = legal({ ...map, walls: map.walls.map(() => false) }, from, to, diagonal);
+            if (cost !== null) most = Math.max(most, h(from, map.goal) - h(to, map.goal) - cost);
+          }
+        }
+      }
+      return most;
+    };
+    for (const [heuristic, diagonal] of ADMISSIBLE) expect(drops(heuristic, diagonal), `${heuristic} ${diagonal ? '8' : '4'}`).toBeLessThanOrEqual(1e-9);
+    expect(drops('manhattan', true)).toBeCloseTo(2 - Math.SQRT2, 9);
+  });
+
   it('estimates with octile between Euclidean and the true open-ground cost, so it is tighter and still admissible', () => {
     const octile = heuristicOf('octile');
     const euclidean = heuristicOf('euclidean');

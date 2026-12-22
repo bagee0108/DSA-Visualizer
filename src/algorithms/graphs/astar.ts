@@ -254,7 +254,7 @@ export const astar = defineAlgorithm<AStarInput>({
       notes: [
         'V is the number of open squares; each has at most 8 neighbours, so E is O(V) and the heap work is O(V log V) at worst. The best case, a perfect estimate with ties broken towards the goal, expands only the d squares of the path.',
         'g is the cost of the best way found so far from S; h is the estimate from the square to G; f = g + h orders the open set. With h = 0, A* is Dijkstra on the grid.',
-        'An estimate that never overestimates (admissible) makes the first path popped at G a shortest one. Euclidean, octile and zero are admissible with or without diagonals; octile, the cost of the way across open ground, is the tightest of them with diagonals. Manhattan is admissible only with four directions: with diagonals it counts 2 for a step that costs √2, so the path may not be shortest.',
+        'A square is never reopened once it is expanded, so the first path popped at G is sure to be a shortest one only if h is consistent: a step never lowers it by more than the step costs. Never overestimating, called admissible, is not enough by itself. Euclidean, octile and zero are consistent with or without diagonals; octile, the cost of the way across open ground, is the tightest of them with diagonals. Manhattan is consistent only with four directions: a diagonal step can lower it by 2 and costs √2, so the path may not be shortest.',
         'A step costs 1 and a diagonal √2. A diagonal cannot squeeze past the corner of a wall. On equal f, the square pushed first comes out first.',
       ],
     },
@@ -396,7 +396,7 @@ export const astar = defineAlgorithm<AStarInput>({
           explanation: `Pop G at f = ${fmt(entry.key)}: the lowest f in the open set is the goal, so the search stops. The path has ${path.length - 1} moves and costs ${fmt(length)}, after ${expanded} squares were expanded.${
             inadmissible
               ? ' Manhattan can overestimate with diagonals, so this path is not guaranteed to be the shortest.'
-              : ` ${HEURISTIC_LABEL[heuristic] === 'zero' ? 'h = 0' : HEURISTIC_LABEL[heuristic]} never overestimates here, so no open square could lead to a cheaper path: it is a shortest one.`
+              : ` ${HEURISTIC_LABEL[heuristic] === 'zero' ? 'h = 0' : HEURISTIC_LABEL[heuristic]} never drops by more than a step costs here, so no open square could lead to a cheaper path: it is a shortest one.`
           }`,
           highlights: { visited: closedRefs(), sorted: path.map(ref) as EntityId[] },
           lines,

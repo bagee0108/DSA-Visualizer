@@ -81,16 +81,16 @@ export const quiz: QuizSpec = [
     wrong: () => [change(1, 1), change(-1, 0), change(0, 1), change(-1, 1), change(1, 0)],
     explain: ({ frames, run }) => {
       const zero = run({ map: OPEN, heuristic: 'zero' });
-      return `With h = 0, A* is Dijkstra: it spreads out evenly and expands ${expanded(zero)} squares instead of ${expanded(frames)}. Neither estimate is ever too high, so both find a shortest path, with ${moves(zero)} moves.`;
+      return `With h = 0, A* is Dijkstra: it spreads out evenly and expands ${expanded(zero)} squares instead of ${expanded(frames)}. Neither estimate ever drops by more than a step costs, so both find a shortest path, with ${moves(zero)} moves.`;
     },
   },
   {
     kind: 'concept',
-    id: 'admissible',
-    prompt: 'A* stops when it takes G from the open set. Which property of h guarantees that the path found is a shortest one?',
-    answer: 'It is never more than the true cost to G',
-    wrong: ['It is never less than the true cost to G', 'It is larger the further a square is from S', 'It is lower on squares next to a wall'],
-    explain: 'If h never overestimates, f is never more than the cost of the best path through a square. So when G comes out first, nothing still open can lead to a cheaper path.',
+    id: 'consistent',
+    prompt: 'This A* never reopens a square it has expanded, and stops when it takes G from the open set. Which property of h guarantees that the path found is a shortest one?',
+    answer: 'It never drops by more than the cost of the step',
+    wrong: ['It is never more than the true cost to G', 'It is never less than the true cost to G', 'It is lower on squares next to a wall'],
+    explain: 'Such an h is called consistent. f then never goes down along a path, so a square is reached at its lowest cost before it is expanded. Staying at or below the true cost is not enough here: a square could be expanded too early, at too high a cost, and it is never reopened.',
   },
   {
     kind: 'concept',
