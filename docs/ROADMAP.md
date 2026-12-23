@@ -346,3 +346,32 @@ with a short report, including whether main can fast-forward to it.
    default testTimeout is approved for the whole suite. No assertion or case
    changes.
 9. Fix the label-content-name-mismatch warning on the home page level links.
+
+### Owner brief, 2026-12-23: Predict mode
+
+On a new branch, `feat/predict`, from origin/dev. The ground rules of the last
+brief hold: signed commits, no new dependencies, never touch main, dev or
+Vercel. Built in the current visual style; the redesign is not started.
+
+1. Add Predict between Watch and Quiz in the level header, at
+   `/visualize/<id>/predict`.
+2. The run pauses at up to 6 key moments and asks what happens next. The learner
+   answers on the drawing itself. Every answer is computed from the generator's
+   frames, never by hand.
+3. Start with Dijkstra: "Which node does Dijkstra settle next?" Every unsettled
+   node can be picked. The queue is hidden until they answer. Moments where two
+   nodes tie or nothing reachable is left are skipped.
+4. After an answer, say right or not yet, explain why using the real distances,
+   and show the queue. Offer "Try again" and "Keep going", and "Show me", which
+   doesn't count as right.
+5. End with how many were right on the first try. No stars, nothing saved.
+6. It works by keyboard and screen reader, with 44 px targets at 375 px, and
+   never relies on colour alone.
+7. If Dijkstra passes every check, add BFS, Prim, binary search and quicksort.
+   Predict shows only on levels that have it.
+8. Test that every question has exactly one right answer on every preset, at
+   several sizes and seeds.
+
+Typecheck, suite and build after each item. Check in a real browser at 375 and
+1366 px in both themes. Update PROGRESS.md, push `feat/predict`, and stop with a
+short report. Don't merge.
