@@ -31,8 +31,46 @@ const smallestLabel: Rule = ({ frame }) => {
   return Number.isFinite(least) ? open.filter(({ at }) => at === least).map(({ id }) => id) : [];
 };
 
+/** BFS from scratch: the node taken after those already taken, neighbours joining in id order. */
+const firstIn: Rule = ({ frame }, params) => {
+  const { graph, strips } = graphIn(frame);
+  const taken = strips.find((strip) => strip.label === 'visited')?.items.map((item) => item.id) ?? [];
+  const found = [params.start ?? '0'];
+  for (const node of taken) {
+    const beside = graph.edges.flatMap((edge) => [...(edge.from === node ? [edge.to] : []), ...(!graph.directed && edge.to === node ? [edge.from] : [])]);
+    for (const other of beside.sort((a, b) => Number(a) - Number(b))) if (!found.includes(other)) found.push(other);
+  }
+  expect(found.slice(0, taken.length)).toEqual(taken);
+  return found.slice(taken.length, taken.length + 1);
+};
+
+const numbersIn = (frame: Frame): readonly number[] => (frame.structure.kind === 'array' ? frame.structure.elements.map((element) => Number(element.value)) : []);
+
+/** The left middle of what the element on show, if one was checked, leaves of the window. */
+const leftMiddle: Rule = ({ frame }, params) => {
+  let { lo, hi } = frame.pointers as { lo: number; hi: number };
+  const checked = frame.pointers.mid;
+  if (typeof checked === 'number') {
+    if ((numbersIn(frame)[checked] ?? 0) < Number(params.target)) lo = checked + 1;
+    else hi = checked - 1;
+  }
+  return lo > hi ? [] : [Math.floor((lo + hi) / 2)];
+};
+
+/** As many places from the front of the range as it has values below the pivot. */
+const countSmaller: Rule = ({ frame }) => {
+  const { lo, hi } = frame.pointers as { lo: number; hi: number };
+  const range = numbersIn(frame).slice(lo, hi + 1);
+  const pivot = range[range.length - 1] ?? 0;
+  return [lo + range.filter((value) => value < pivot).length];
+};
+
 const RULES: Readonly<Record<string, Rule>> = {
+  bfs: firstIn,
+  'binary-search': leftMiddle,
   dijkstra: smallestLabel,
+  prim: smallestLabel,
+  quicksort: countSmaller,
 };
 
 interface Run {
@@ -96,7 +134,8 @@ describe.each(PREDICT_LEVELS)('predicting %s', (id) => {
         asked += 1;
       }
     }
-    expect(asked).toBeGreaterThan(500);
+    // A binary search checks only a handful of elements a run.
+    expect(asked).toBeGreaterThan(id === 'binary-search' ? 200 : 500);
   });
 
   it('asks up to six different moments, in order, before what they ask about', () => {
@@ -164,6 +203,31 @@ describe.each(PREDICT_LEVELS)('predicting %s', (id) => {
         });
       }
     }
+  });
+});
+
+describe('what a wrong pick is told', () => {
+  it('names the check that really ruled an element out in binary search, not only the last one', async () => {
+    const spec = await loadPredict('binary-search');
+    const algorithm = getAlgorithm('binary-search') as RegisteredAlgorithm;
+    let told = 0;
+    for (const { where, params, questions } of runsOf(algorithm, spec)) {
+      const target = Number(params.target);
+      for (const question of questions) {
+        const values = numbersIn(question.frame);
+        for (const { id } of question.targets) {
+          const said = / out of the window: a\[(\d+)\] = (\S+) is (below|above) /.exec(question.whyNot(id));
+          if (said === null) continue;
+          const by = Number(said[1]);
+          const below = said[3] === 'below';
+          expect(values[by], where).toBe(Number(said[2]));
+          expect((values[by] ?? 0) < target, where).toBe(below);
+          expect(below ? Number(id) < by : Number(id) > by, where).toBe(true);
+          told += 1;
+        }
+      }
+    }
+    expect(told).toBeGreaterThan(500);
   });
 });
 

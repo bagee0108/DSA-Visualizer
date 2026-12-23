@@ -13,8 +13,17 @@ import { useElementSize } from '../hooks/useElementSize';
 import { ArrayRenderer } from '../renderers/ArrayRenderer';
 import { GraphRenderer } from '../renderers/GraphRenderer';
 import { useInk } from '../renderers/ink';
-import { drawFrame } from './drawing';
+import { drawFrame, type TargetBox } from './drawing';
 import type { PredictTarget } from './predict';
+
+/** A column's ring starts under the row of labels and values at the top, and keeps clear of its neighbours'. */
+const COLUMN_TOP = 36;
+const COLUMN_GAP = 2;
+
+function ringBox(box: TargetBox | undefined, column: boolean): TargetBox | undefined {
+  if (box === undefined || !column) return box;
+  return { left: box.left + COLUMN_GAP, top: COLUMN_TOP, width: box.width - 2 * COLUMN_GAP, height: box.height - COLUMN_TOP - COLUMN_GAP };
+}
 
 export type TargetMark = 'right' | 'wrong';
 
@@ -74,7 +83,7 @@ export function PredictCanvas({ frame, animate, durationMs, targets, marks, open
                   <span
                     key={id}
                     className={`absolute ${round} ${mark === 'right' ? 'border-[3px] border-fg' : mark === 'wrong' ? 'border-2 border-danger' : open ? 'border border-dashed border-fg-mute' : 'border border-transparent'}`}
-                    style={drawing.boxes.get(id)}
+                    style={ringBox(drawing.boxes.get(id), structure.kind === 'array')}
                   />
                 );
               })}
@@ -99,7 +108,7 @@ export function PredictCanvas({ frame, animate, durationMs, targets, marks, open
                   >
                     {mark !== undefined && (
                       <span
-                        className={`absolute grid h-[18px] w-[18px] place-items-center rounded-full border bg-ground text-micro font-bold ${structure.kind === 'graph' ? '-bottom-1 -left-1' : 'top-1 left-1/2 -translate-x-1/2'} ${mark === 'right' ? 'border-fg text-fg' : 'border-danger text-danger'}`}
+                        className={`absolute grid h-[18px] w-[18px] place-items-center rounded-full border bg-ground text-micro font-bold ${structure.kind === 'graph' ? '-bottom-1 -left-1' : 'bottom-2 left-1/2 -translate-x-1/2'} ${mark === 'right' ? 'border-fg text-fg' : 'border-danger text-danger'}`}
                       >
                         {SIGN[mark]}
                       </span>

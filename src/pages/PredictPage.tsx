@@ -342,7 +342,7 @@ function StripList({ strip, hidden }: { strip: Strip; hidden: boolean }): ReactN
   const id = `predict-strip-${strip.kind}`;
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <p id={id} className="w-28 shrink-0 font-mono text-micro text-fg-dim">
+      <p id={id} className="w-32 shrink-0 font-mono text-micro text-fg-dim">
         {strip.label}
         <span className="block text-fg-mute">{ORDER[strip.kind]}</span>
       </p>
