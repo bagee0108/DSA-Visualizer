@@ -6,13 +6,14 @@ Against [ROADMAP.md](ROADMAP.md). Newest entry first under each heading.
 
 - **The brief of 2026-12-22 is finished** (Parts A to D, in ROADMAP.md).
   Part A is on dev; Part B on `feat/languages`, which starts from dev; Parts C
-  and D on `feat/quizzes`, which starts from `feat/languages`. Nothing is
-  merged.
-- **The second brief of 2026-12-22, nine fixes, is finished** on
-  `feat/quizzes`; see the first log entry. main is untouched at `bd48036` and
-  can fast-forward to dev, `feat/languages` or `feat/quizzes`.
-- **Next:** nothing is queued. The owner merges and releases, and reads the two
-  proposals (REDESIGN.md, ACCOUNTS.md).
+  and D on `feat/quizzes`, which starts from `feat/languages`.
+- **The second brief of 2026-12-22, nine fixes, is finished**, and all of the
+  above was released on 2026-12-22: main and dev are at `9aaa62d`.
+- **Predict mode (brief of 2026-12-23) is finished** on `feat/predict`, which
+  starts from dev. Not merged; see the first log entry.
+- **Next:** nothing is queued. The owner tries and merges Predict, decides on
+  the header links' height on phones, and reads the two proposals (REDESIGN.md,
+  ACCOUNTS.md).
 
 ## Done before this run
 
@@ -82,6 +83,57 @@ Against [ROADMAP.md](ROADMAP.md). Newest entry first under each heading.
 ## Log
 
 (One entry per item and per stop, newest first.)
+
+### 2026-12-23 brief: Predict mode (done, feat/predict)
+
+`d2f1b31` the page, the engine and Dijkstra; `2ebc99e` BFS, Prim, binary search
+and quicksort, once Dijkstra had passed every check. Nothing is merged.
+Typecheck, suite and build passed after each; the suite went from 1,140 to
+1,175 tests. No new dependency.
+
+**Decisions made while the owner was away**
+
+- **The opening run is Predict's own**, 7 or 8 nodes or 7 elements, because the
+  levels' defaults cannot all be picked from on a phone. A query in the URL is
+  used instead, so Watch and Predict link to the same run. "New run" draws a
+  small preset with at least three questions.
+- **The drawing has its own size.** The canvas shrinks to fit, which leaves 4 px
+  labels at 375 px. Predict draws graphs and arrays at one scale (labels 12 px)
+  and makes room for 44 px targets that do not overlap. A big graph from a link
+  scrolls sideways on a phone. The renderers got an optional `size`; without it
+  their markup is the same over 270 frames of nine levels.
+- **One pick is the answer;** there is no Check button. The first pick counts.
+- **The queue stays on show after the first answer**, through "Try again", since
+  that try no longer counts.
+- **A wrong pick is told why it is wrong, not what is right.** Leaving with
+  "Keep going" shows the answer in the list at the end.
+- **What is not asked:** ties, the start node, the last node left, and in Prim
+  the root of a new tree. Moments with only one real candidate are asked only
+  when a run has fewer than three better ones. Longer runs are asked six,
+  spread from first to last.
+- **Rules that break a tie are stated in the hint:** in BFS neighbours join in id
+  order, in binary search the left of two middles is checked, in quicksort
+  equal values go right of the pivot.
+- Between questions the run plays for up to about 1.6 s. With reduced motion it
+  jumps.
+
+**Checked:** 12,405 questions over every preset at seven sizes and five seeds,
+each worked out a second way and matching one target only; targets at two
+widths. In Chromium at 1366 and 375, both themes, all five levels by keyboard
+only: axe clean at every stage, focus never lost, every target and button on
+the page at least 44 px, no sideways page overflow, nothing written to storage.
+Touch, bad input, a run with nothing to ask and a level without Predict were
+checked on Dijkstra and Kruskal at 375.
+
+**Not checked, or left alone**
+
+- No real screen reader was run. Names, roles, focus and the status messages
+  were checked through the browser.
+- The links in the level header, "Predict" among them, are still 24 px high at
+  375, as Watch and Quiz were. 44 px there would change the header on every
+  level, so it is left for the owner.
+- In a drawing of its own size an edge can still pass close to a node it does
+  not join on some graphs; a taller drawing is tried first.
 
 ### 2026-12-22, second brief: nine fixes (done, feat/quizzes)
 
