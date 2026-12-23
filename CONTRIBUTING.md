@@ -188,6 +188,26 @@ number of right answers per level id, in `treewidth.progress.v1`
 (`src/progress/progress.ts`). Three right is one star, four two, five three.
 Nothing is locked by it, and stars are drawn only where there is a result.
 
+## 7. Predict, where it fits
+
+Optional. `/visualize/<id>/predict` plays the level's run, pauses at up to six
+moments and asks what happens next; the learner picks the answer on the drawing.
+A level has it when `src/algorithms/<family>/predict/<level id>.ts` exists; the
+header shows the tab only then. The format is `src/predict/predict.ts`; copy
+`graphs/predict/dijkstra.ts`.
+
+- One question per moment, asked on the frame before it, with the answer read
+  from the frame after. Return every moment worth asking about;
+  `pickMoments` spreads six over the run.
+- Exactly one target may be right. Skip a tie, or state in `hint` the rule that
+  breaks it. Add the level's rule to `predict.test.ts`: it works each answer
+  out again from what is on show, on every preset at several sizes and seeds.
+- Name the values in each target's `name`: a screen reader has only that.
+- `hides` names the strip that would give the answer away.
+- Graphs and arrays only. They are drawn at one scale with targets of 44 px
+  (`src/predict/drawing.ts`), so keep `start` and `sizes` small enough for a
+  phone. Nothing is recorded.
+
 ---
 
 # Rules that keep this working

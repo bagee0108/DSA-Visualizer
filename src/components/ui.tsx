@@ -8,7 +8,7 @@
  * take, and a pressed chip is the current selection. Nothing else is orange.
  */
 
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
 
 import { Link } from '../router/router';
 
@@ -41,6 +41,7 @@ export function buttonClass(variant: ButtonVariant = 'secondary', size: ButtonSi
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   readonly variant?: ButtonVariant;
   readonly size?: ButtonSize;
+  readonly ref?: Ref<HTMLButtonElement> | undefined;
 }
 
 export function Button({ variant, size, className, type, ...rest }: ButtonProps): ReactNode {

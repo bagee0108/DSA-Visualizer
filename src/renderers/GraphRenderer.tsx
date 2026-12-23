@@ -24,6 +24,17 @@ export const MIN_TEXT_RADIUS = 7;
 /** Gap, in view units, between a component's outline and the rims of its nodes. */
 export const OUTLINE_PAD = 7;
 
+/** A drawing of its own size, in view units, for a page that draws at one scale rather than shrinking the canvas to fit. */
+export interface DrawSize {
+  readonly width: number;
+  readonly height: number;
+}
+
+/** Room kept around the nodes in a drawing of its own size: rims, pointers above, labels to the right. */
+const OWN_PAD = { left: 28, right: 46, top: 30, bottom: 28 } as const;
+/** Nodes in a drawing of its own size, whatever their number: the size makes room for them. */
+const OWN_RADIUS = 16;
+
 export interface GraphRendererProps {
   readonly snapshot: GraphSnapshot;
   readonly ink: InkMap;
@@ -33,6 +44,8 @@ export interface GraphRendererProps {
   readonly durationMs: number;
   /** Strips are drawn by the page's own strips panel: leave them out and crop the viewBox at the band. */
   readonly stripsApart?: boolean;
+  /** Draw into a box of this size instead of the canvas's, without strips. The layout is stretched to fill it. */
+  readonly size?: DrawSize;
 }
 
 interface Placed {
@@ -81,14 +94,24 @@ export function signed(value: number): string {
   return value < 0 ? `−${-value}` : String(value);
 }
 
-export function graphGeometry(graph: Graph, bottom: number): Geometry {
+export function graphGeometry(graph: Graph, bottom: number, size?: DrawSize): Geometry {
   const { scale, x0, y0 } = graphBox(bottom);
 
   const n = graph.nodes.length;
-  const radius = nodeRadius(n);
+  const radius = size === undefined ? nodeRadius(n) : OWN_RADIUS;
 
   const positions = new Map<string, Placed>();
-  for (const node of graph.nodes) positions.set(node.id, { x: x0 + node.x * scale, y: y0 + node.y * scale });
+  for (const node of graph.nodes) {
+    positions.set(
+      node.id,
+      size === undefined
+        ? { x: x0 + node.x * scale, y: y0 + node.y * scale }
+        : {
+            x: OWN_PAD.left + node.x * (size.width - OWN_PAD.left - OWN_PAD.right),
+            y: OWN_PAD.top + node.y * LAYOUT_ASPECT * (size.height - OWN_PAD.top - OWN_PAD.bottom),
+          },
+    );
+  }
 
   // u->v and v->u in a directed graph would draw as one line; each bows to its own left instead.
   const directedPairs = new Set(graph.directed ? graph.edges.map((edge) => `${edge.from}>${edge.to}`) : []);
@@ -402,10 +425,10 @@ const NodeView = memo(function NodeView({ x, y, radius, name, fill, ink, mark, s
   );
 });
 
-function GraphRendererImpl({ snapshot, ink, highlights, pointers, animate, durationMs, stripsApart = false }: GraphRendererProps): ReactNode {
+function GraphRendererImpl({ snapshot, ink, highlights, pointers, animate, durationMs, stripsApart = false, size }: GraphRendererProps): ReactNode {
   const { graph } = snapshot;
   const bottom = graphBandBottom(snapshot.strips.length);
-  const geometry = useMemo(() => graphGeometry(graph, bottom), [graph, bottom]);
+  const geometry = useMemo(() => graphGeometry(graph, bottom, size), [graph, bottom, size]);
   const roles = useMemo(() => resolveRoles(highlights), [highlights]);
   const labels = useMemo(() => pointerLabels(pointers), [pointers]);
   const visited = useMemo(() => new Set(snapshot.visited), [snapshot.visited]);
@@ -425,7 +448,7 @@ function GraphRendererImpl({ snapshot, ink, highlights, pointers, animate, durat
 
   return (
     <svg
-      viewBox={`0 0 ${VIEW_W} ${stripsApart ? bandHeight(bottom, snapshot.strips.length) : VIEW_H}`}
+      viewBox={size !== undefined ? `0 0 ${size.width} ${size.height}` : `0 0 ${VIEW_W} ${stripsApart ? bandHeight(bottom, snapshot.strips.length) : VIEW_H}`}
       preserveAspectRatio="xMidYMid meet"
       className="h-full w-full select-none"
       role="img"
@@ -543,7 +566,7 @@ function GraphRendererImpl({ snapshot, ink, highlights, pointers, animate, durat
         );
       })}
 
-      {!stripsApart && snapshot.strips.map((strip, row) => (
+      {!stripsApart && size === undefined && snapshot.strips.map((strip, row) => (
         <StripRow key={strip.label} strip={strip} y={bottom + 12 + row * STRIP_HEIGHT} roles={roles} transition={animate ? `transform ${ms}ms var(--ease-slide)` : 'none'} animate={animate} ink={ink} />
       ))}
     </svg>

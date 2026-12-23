@@ -13,6 +13,7 @@ import type {
   RegionTone,
 } from '../core/types';
 import { counted, VIEW_H, VIEW_W } from './canvas';
+import type { DrawSize } from './GraphRenderer';
 import type { InkMap } from './ink';
 import { circleMark, markFor, rectMark } from './roles';
 
@@ -23,6 +24,7 @@ const BOTTOM_FURNITURE = 82;
 export const FLOOR = VIEW_H - BOTTOM_FURNITURE;
 export const INDEX_ROW_Y = FLOOR + 16;
 export const POINTER_ROW_Y = INDEX_ROW_Y + 18;
+const CANVAS: DrawSize = { width: VIEW_W, height: VIEW_H };
 export const POINTER_ROW_HEIGHT = 15;
 const CHART_TOP = 30;
 const AUX_TOP = 26;
@@ -67,6 +69,13 @@ export interface ArrayRendererProps {
   readonly pointers: Pointers;
   readonly animate: boolean;
   readonly durationMs: number;
+  /** Draw into a box of this size instead of the canvas's. */
+  readonly size?: DrawSize;
+}
+
+/** The left edge of the first slot, and the width of each, in a drawing this wide. */
+export function arraySlots(count: number, width: number = VIEW_W): { readonly x0: number; readonly slot: number } {
+  return { x0: PAD_X, slot: (width - PAD_X * 2) / Math.max(1, count) };
 }
 
 function resolveRoles(highlights: Highlights): ReadonlyMap<EntityId, HighlightRole> {
@@ -113,14 +122,14 @@ export type BandLayout = {
 export type BandVariant = 'plain' | 'heap' | 'aux';
 
 /** Bands are a share of the height down to FLOOR, so a taller viewBox is spent on the drawing. */
-export function arrayBands(variant: BandVariant): BandLayout {
+export function arrayBands(variant: BandVariant, floorY: number = FLOOR): BandLayout {
   if (variant === 'heap') {
-    const body = FLOOR - HEAP_TOP - HEAP_GAP;
+    const body = floorY - HEAP_TOP - HEAP_GAP;
     const treeBottom = HEAP_TOP + (body * 2) / 3;
-    return { tree: { top: HEAP_TOP, bottom: treeBottom }, chart: { top: treeBottom + HEAP_GAP, bottom: FLOOR }, aux: null };
+    return { tree: { top: HEAP_TOP, bottom: treeBottom }, chart: { top: treeBottom + HEAP_GAP, bottom: floorY }, aux: null };
   }
   if (variant === 'aux') {
-    const floor = FLOOR - 2;
+    const floor = floorY - 2;
     const body = floor - AUX_TOP - AUX_GAP;
     return {
       tree: null,
@@ -128,7 +137,7 @@ export function arrayBands(variant: BandVariant): BandLayout {
       aux: { top: floor - body * 0.25, bottom: floor },
     };
   }
-  return { tree: null, chart: { top: CHART_TOP, bottom: FLOOR }, aux: null };
+  return { tree: null, chart: { top: CHART_TOP, bottom: floorY }, aux: null };
 }
 
 function variantOf(snapshot: ArraySnapshot): BandVariant {
@@ -158,8 +167,7 @@ export interface LetterTiles {
  * under the text it is matched against - centred in the space both bands
  * share, with room above the text and below the pattern for their pointers.
  */
-export function letterTiles(variant: BandVariant, slot: number): LetterTiles {
-  const bands = arrayBands(variant);
+export function letterTiles(variant: BandVariant, slot: number, bands: BandLayout = arrayBands(variant)): LetterTiles {
   if (bands.aux === null) {
     const chart = bands.chart.bottom - bands.chart.top;
     const size = Math.max(4, Math.min(TILE_MAX, slot * 0.86, chart));
@@ -191,16 +199,18 @@ function ArrayRendererImpl({
   pointers,
   animate,
   durationMs,
+  size: box = CANVAS,
 }: ArrayRendererProps): ReactNode {
   const { elements, regions, auxiliary, heap } = snapshot;
   const size = elements.length;
   const variant = variantOf(snapshot);
-  const bands = useMemo(() => arrayBands(variant), [variant]);
+  // Everything under the chart hangs from its floor, which moves with the height.
+  const drop = box.height - VIEW_H;
+  const bands = useMemo(() => arrayBands(variant, FLOOR + drop), [variant, drop]);
   const letters = isLetters(elements);
 
   const geometry = useMemo(() => {
-    const innerWidth = VIEW_W - PAD_X * 2;
-    const slot = size > 0 ? innerWidth / size : innerWidth;
+    const { slot } = arraySlots(size, box.width);
     const barWidth = Math.max(1.5, slot * 0.78);
 
     let min = Infinity;
@@ -236,9 +246,9 @@ function ArrayRendererImpl({
       auxYOf,
       baseline: yOf(0),
       auxBaseline: auxYOf(0),
-      tiles: letterTiles(variant, slot),
+      tiles: letterTiles(variant, slot, bands),
     };
-  }, [bands, elements, size, variant]);
+  }, [bands, box.width, elements, size, variant]);
 
   const roles = useMemo(() => resolveRoles(highlights), [highlights]);
   const pointerGroups = useMemo(() => groupPointers(pointers, size), [pointers, size]);
@@ -422,7 +432,7 @@ function ArrayRendererImpl({
 
   return (
     <svg
-      viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+      viewBox={`0 0 ${box.width} ${box.height}`}
       preserveAspectRatio="xMidYMid meet"
       className="h-full w-full select-none"
       role="img"
@@ -470,7 +480,7 @@ function ArrayRendererImpl({
       {!letters && geometry.baseline < bands.chart.bottom - 0.5 && (
         <line
           x1={PAD_X}
-          x2={VIEW_W - PAD_X}
+          x2={box.width - PAD_X}
           y1={geometry.baseline}
           y2={geometry.baseline}
           stroke="var(--viz-grid)"
@@ -488,7 +498,7 @@ function ArrayRendererImpl({
         <>
           <line
             x1={PAD_X}
-            x2={VIEW_W - PAD_X}
+            x2={box.width - PAD_X}
             y1={letters ? geometry.tiles.auxY - LETTER_ROW_GAP + 8 : bands.aux.top - 14}
             y2={letters ? geometry.tiles.auxY - LETTER_ROW_GAP + 8 : bands.aux.top - 14}
             stroke="var(--viz-grid)"
@@ -520,7 +530,7 @@ function ArrayRendererImpl({
           <text
             key={`idx-${element.id}`}
             x={geometry.xOf(index) + geometry.slot / 2}
-            y={INDEX_ROW_Y}
+            y={INDEX_ROW_Y + drop}
             textAnchor="middle"
             fontSize={10}
             fill="var(--viz-text-dim)"
@@ -532,8 +542,8 @@ function ArrayRendererImpl({
 
       {letters && auxiliary !== undefined && drawPointersAbove(pointerGroups, geometry.tiles.mainY)}
       {letters && auxiliary === undefined && drawPointerGroups(pointerGroups, geometry.tiles.mainY + geometry.tiles.size + 12)}
-      {!letters && auxiliary === undefined && drawPointerGroups(pointerGroups, POINTER_ROW_Y)}
-      {!letters && auxiliary !== undefined && drawPointerGroups(pointerGroups, INDEX_ROW_Y + 16)}
+      {!letters && auxiliary === undefined && drawPointerGroups(pointerGroups, POINTER_ROW_Y + drop)}
+      {!letters && auxiliary !== undefined && drawPointerGroups(pointerGroups, INDEX_ROW_Y + drop + 16)}
     </svg>
   );
 }

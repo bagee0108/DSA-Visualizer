@@ -33,6 +33,7 @@ import { useChunkedBuild } from '../playback/useChunkedBuild';
 import { StripsPanel, stripsOf, StructureCanvas } from '../renderers';
 import { PanelLayout } from './PanelLayout';
 import { useBest } from '../progress/progress';
+import { hasPredict } from '../predict/load';
 import { hasQuiz } from '../quiz/load';
 import { Link, useRouter } from '../router/router';
 import { CATEGORY_LABEL } from '../catalog';
@@ -190,7 +191,7 @@ function AlgorithmView({ algorithm }: { algorithm: RegisteredAlgorithm }): React
         error={session === null ? error : null}
         editing={editing}
         onStartEditing={algorithm.meta.structureKind === 'graph' ? startEditing : null}
-        header={<AlgorithmHeader algorithm={algorithm} shareable={unshareable === null} />}
+        header={<AlgorithmHeader algorithm={algorithm} shareable={unshareable === null} run={unshareable === null ? search : ''} />}
         side={
           <>
             <SourceView algorithm={algorithm} />
@@ -281,7 +282,7 @@ function LevelStep({ level, direction }: { level: Level | undefined; direction: 
   );
 }
 
-function AlgorithmHeader({ algorithm, shareable }: { algorithm: RegisteredAlgorithm; shareable: boolean }): ReactNode {
+function AlgorithmHeader({ algorithm, shareable, run }: { algorithm: RegisteredAlgorithm; shareable: boolean; run: string }): ReactNode {
   return (
     <LevelHeader
       id={algorithm.meta.id}
@@ -290,6 +291,7 @@ function AlgorithmHeader({ algorithm, shareable }: { algorithm: RegisteredAlgori
       folder={CATEGORY_LABEL[algorithm.meta.category].toLowerCase()}
       what={algorithm.meta.structureKind === 'graph' ? 'graph' : 'input'}
       shareable={shareable}
+      run={run}
     />
   );
 }
@@ -303,17 +305,26 @@ export interface LevelHeaderProps {
   /** What the page runs on, as the not-shareable note names it. */
   readonly what: string;
   readonly shareable: boolean;
-  /** Which of the level's two pages this is. */
-  readonly mode?: 'watch' | 'quiz';
+  /** Which of the level's pages this is. */
+  readonly mode?: LevelMode;
+  /** The query of the run on this page, so Watch and Predict open the same one. */
+  readonly run?: string;
 }
 
-/** The level's two pages. A chip like every other one-of-many choice, but links, so Back returns to the run. */
-function ModeSwitch({ id, mode }: { id: string; mode: 'watch' | 'quiz' }): ReactNode {
+type LevelMode = 'watch' | 'predict' | 'quiz';
+
+/** The level's pages. A chip like every other one-of-many choice, but links, so Back returns to the run. */
+function ModeSwitch({ id, mode, run }: { id: string; mode: LevelMode; run: string }): ReactNode {
   return (
     <nav aria-label="Level pages" className="flex items-center gap-0.5">
-      <Link to={`/visualize/${id}`} aria-current={mode === 'watch' ? 'page' : undefined} className={chipClass(mode === 'watch')}>
+      <Link to={`/visualize/${id}${run}`} aria-current={mode === 'watch' ? 'page' : undefined} className={chipClass(mode === 'watch')}>
         Watch
       </Link>
+      {hasPredict(id) && (
+        <Link to={`/visualize/${id}/predict${run}`} aria-current={mode === 'predict' ? 'page' : undefined} className={chipClass(mode === 'predict')}>
+          Predict
+        </Link>
+      )}
       <Link to={`/visualize/${id}/quiz`} aria-current={mode === 'quiz' ? 'page' : undefined} className={chipClass(mode === 'quiz')}>
         Quiz
       </Link>
@@ -321,8 +332,8 @@ function ModeSwitch({ id, mode }: { id: string; mode: 'watch' | 'quiz' }): React
   );
 }
 
-/** A level page's header: prompt and name, level, tier and stars, the blurb, Watch and Quiz, and the neighbours and Copy link. */
-export function LevelHeader({ id, name, blurb, folder: fallback, what, shareable, mode = 'watch' }: LevelHeaderProps): ReactNode {
+/** A level page's header: prompt and name, level, tier and stars, the blurb, the level's pages, and the neighbours and Copy link. */
+export function LevelHeader({ id, name, blurb, folder: fallback, what, shareable, mode = 'watch', run = '' }: LevelHeaderProps): ReactNode {
   const [copied, setCopied] = useState(false);
   const level = levelFor(id);
   const best = useBest(id);
@@ -372,7 +383,7 @@ export function LevelHeader({ id, name, blurb, folder: fallback, what, shareable
             custom {what} - not shareable
           </span>
         )}
-        {hasQuiz(id) && <ModeSwitch id={id} mode={mode} />}
+        {hasQuiz(id) && <ModeSwitch id={id} mode={mode} run={run} />}
         {level !== undefined && (
           <>
             <LevelStep level={neighbour(level, -1)} direction={-1} />
